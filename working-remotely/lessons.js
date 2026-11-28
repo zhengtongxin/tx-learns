@@ -7,5 +7,6 @@ window.TRACK={id:'working-remotely',title:{en:'Working remotely',zh:'远程工�
  {n:2,level:2,title:{en:"Working at a distance",zh:"远距离协作"},items:[
   {k:'f',file:'04-write-for-people-who-are-away.html',title:{en:"Write for people who are away",zh:"给不在场的人写清楚"}},
   {k:'c',file:'05-make-calls-work.html',title:{en:"Make calls work",zh:"把线上会议开好"}},
-  {k:'c',file:'06-stay-connected.html',title:{en:"Stay connected",zh:"保持联系"}}]}
+  {k:'c',file:'06-stay-connected.html',title:{en:"Stay connected",zh:"保持联系"}},
+  {k:'c',file:'07-work-across-time-zones.html',title:{en:"Work across time zones",zh:"跨时区工作"}}]}
 ]};
