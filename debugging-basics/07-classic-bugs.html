@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classic bugs | TX Learns</title>
+<meta name="description" content="Spot three old favourites: off by one, text that looks like a number and a default list that remembers"><meta property="og:title" content="Classic bugs | TX Learns"><meta property="og:description" content="Spot three old favourites: off by one, text that looks like a number and a default list that remembers"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/debugging-basics/07-classic-bugs.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/debugging-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/debugging-basics/07-classic-bugs.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/debugging-basics/07-classic-bugs.html","url":"https://tx-learns.vercel.app/debugging-basics/07-classic-bugs.html","name":"Classic bugs","alternateName":"经典 bug","description":"Spot three old favourites: off by one, text that looks like a number and a default list that remembers","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Beginner","teaches":"Finding the bug","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Debugging","url":"https://tx-learns.vercel.app/debugging-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Debugging","item":"https://tx-learns.vercel.app/debugging-basics/index.html"},{"@type":"ListItem","position":3,"name":"Classic bugs","item":"https://tx-learns.vercel.app/debugging-basics/07-classic-bugs.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Finding the bug · Lesson 4</span><span class="zh">找到问题 · 第 4 课</span></span><h1><span class="en">Classic bugs</span><span class="zh">经典 bug</span></h1><p class="meta"><span class="en">Spot three old favourites: off by one, text that looks like a number and a default list that remembers · ~9 min · reading and practice</span><span class="zh">认出三个老毛病：差一个、看起来像数字的文字，以及会记事的默认列表 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · Off by one</span><span class="zh">第 1 步 · 差一个</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Many bugs are old friends. The most common is off by one: a loop that stops one step early or starts one step late. In Python, range(1, n) starts at 1 but stops before n, so the last number is never used. Here total(4) should add 1 + 2 + 3 + 4 = 10, but the loop stops at 3 and gives 6. When a total or a count is a little short or a little long, check the loop edges first.</p>
+<p class="zh" style="margin:0 0 8px">很多 bug 是老毛病。最常见的是“差一个”：循环早停一步或晚开始一步。在 Python 里，range(1, n) 从 1 开始，但在 n 之前停下，所以最后一个数从来没被用到。这里 total(4) 本应是 1 + 2 + 3 + 4 = 10，但循环在 3 就停了，结果是 6。总数或个数略少或略多时，先检查循环的边界。</p></div>
+<div class="codebox" data-file="classic.py" data-lang="python">def total(n):
+    result = 0
+    for i in range(1, n):
+        result += i   # add i to the running sum
+    return result
+
+print(total(4))   # 6, not 10</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · Text that looks like a number</span><span class="zh">第 2 步 · 看起来像数字的文字</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Text and numbers behave differently. Text is compared one character at a time, so "10" sorts before "9" because "1" comes before "9". Data read from a file or a form arrives as text, so convert it with int() before you sort or compare it. The sorted() function returns a new list in order, smallest first.</p>
+<p class="zh" style="margin:0 0 8px">文字和数字的表现不同。文字是一个字符一个字符比较的，所以 "10" 排在 "9" 前面，因为 "1" 在 "9" 之前。从文件或表单读来的数据是文字，排序或比较前要先用 int() 转换。sorted() 函数返回一个按顺序（从小到大）排好的新列表。</p></div>
+<div class="codebox" data-file="convert.py" data-lang="python">words = ["10", "9", "2"]
+numbers = [int(w) for w in words]
+print(sorted(numbers))   # [2, 9, 10]</div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · A list that remembers</span><span class="zh">第 3 步 · 会记事的列表</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A default value such as items=[] is made once, when the function is defined, not on every call. Each call that uses the default shares the same list, so earlier calls leak into later ones. The usual fix is items=None and a new list inside the function, as in the box below.</p>
+<p class="zh" style="margin:0 0 8px">像 items=[] 这样的默认值，是在函数定义时创建一次，而不是每次调用时创建。每次使用默认值的调用共用同一个列表，于是之前的调用会漏进之后的调用。常见的修法是用 items=None，然后在函数里新建列表，如下面的代码框。</p></div>
+<div class="codebox" data-file="fixed.py" data-lang="python">def add(x, items=None):
+    if items is None:
+        items = []
+    items.append(x)
+    return items</div>
+<div class="try" id="p3"></div>
+<p class="en">Sort these habits as good or weak: tap a habit, then tap its group.</p>
+<p class="zh">把这些习惯分为好或弱：先点一个习惯，再点它所属的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Copy the code box into any Python window (an online one works) and run it, then change range(1, n) to range(1, n + 1) and run it again.</span><span class="zh"><b>动手做：</b>把代码框复制到任意 Python 窗口（在线的也行）运行，然后把 range(1, n) 改成 range(1, n + 1) 再运行一次。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Check that total(4) now prints 10.</span><span class="zh"><b>核对：</b>核对 total(4) 现在打印 10。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• Off by one: check where a loop starts and where it stops.<br>• range(a, b) stops before b.<br>• Text sorts character by character, so convert with int() first.<br>• A default like items=[] is made once and shared by every call.<br>• Use None as the default and make the list inside the function.</p><p class="zh" style="margin:0">• 差一个：检查循环从哪里开始、在哪里停止。<br>• range(a, b) 在 b 之前停下。<br>• 文字逐字符排序，所以先用 int() 转换。<br>• 像 items=[] 这样的默认值只创建一次，被每次调用共用。<br>• 用 None 作默认值，在函数里新建列表。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>Debugging</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know how to read an error and narrow a bug down (see “Narrowing it down”).","zh":"知道怎样读报错并缩小问题范围（见“缩小范围”）。"},"goals":{"en":["Off by one","Text that looks like a number","A list that remembers"],"zh":["差一个","看起来像数字的文字","会记事的列表"]},"prev":["03-narrowing-it-down.html"]}}</script>
+<script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=c40dc29f"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/07-classic-bugs.js?v=73bd0795"></script></body></html>
