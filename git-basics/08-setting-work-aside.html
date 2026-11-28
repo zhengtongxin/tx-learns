@@ -7,16 +7,16 @@
 <div class="hero"><span class="tag"><span class="en">Saving your work · Lesson 5</span><span class="zh">保存你的工作 · 第 5 课</span></span><h1><span class="en">Setting work aside</span><span class="zh">先放一边</span></h1><p class="meta"><span class="en">Park unfinished changes with git stash and bring them back later · ~9 min · reading and practice</span><span class="zh">用 git stash 先放下没做完的改动，之后再取回 · 约 9 分钟 · 阅读加练习</span></p></div>
 
 <h2><span class="en">Step 1 · Stash puts changes aside</span><span class="zh">第 1 步 · 暂存架把改动放一边</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Sometimes you must switch tasks before your work is ready to commit. git stash saves your uncommitted changes to tracked files on a shelf and restores the files to the last commit, so git status --short prints nothing. Your work is not lost: it waits on the shelf.</p>
-<p class="zh" style="margin:0 0 8px">有时你得在工作还没做完、不能提交时就切换任务。git stash 会把已跟踪文件中未提交的改动存到一个架子上，并把文件恢复到最近一次提交，所以 git status --short 什么也不打印。你的工作没有丢，它在架子上等着。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Sometimes you must switch tasks before your work is ready to commit. git stash saves your uncommitted changes to tracked files (files Git already knows because you added them before) on a shelf and restores the files to the last commit. Then git status --short, the compact list of changes, prints nothing: an empty result means no changes. Your work is not lost: it waits on the shelf.</p>
+<p class="zh" style="margin:0 0 8px">有时你得在工作还没做完、不能提交时就切换任务。git stash 会把已跟踪文件（Git 已经认识、你之前添加过的文件）中未提交的改动存到一个架子上，并把文件恢复到最近一次提交。这时 git status --short（简洁的改动列表）什么也不打印：空结果表示没有改动。你的工作没有丢，它在架子上等着。</p></div>
 <div class="try" id="p1"></div>
 <h2><span class="en">Step 2 · Pop takes it back, apply keeps a copy</span><span class="zh">第 2 步 · pop 取回，apply 留一份</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">git stash pop puts the changes back and removes them from the shelf. git stash apply puts them back but keeps the stash, so you can reuse it. git stash list shows what is on the shelf, one line per stash.</p>
-<p class="zh" style="margin:0 0 8px">git stash pop 把改动放回来，并从架子上删掉。git stash apply 也放回来，但保留这份 stash，方便再次使用。git stash list 显示架子上有什么，每份一行。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">git stash pop puts the changes back and removes them from the shelf. git stash apply puts them back but keeps the stash, so you can reuse it. git stash list shows what is on the shelf, one line per stash. In git stash list | wc -l, the | sends that output to the next command, and wc -l counts its lines. A stash stays on the shelf until you use or drop it, and old ones get harder to apply.</p>
+<p class="zh" style="margin:0 0 8px">git stash pop 把改动放回来，并从架子上删掉。git stash apply 也放回来，但保留这份 stash，方便再次使用。git stash list 显示架子上有什么，每份一行。在 git stash list | wc -l 中，| 把输出交给下一条命令，wc -l 数它有几行。stash 会一直留在架子上，直到你用掉或丢弃它，旧的会越来越难应用。</p></div>
 <div class="try" id="p2"></div>
 <h2><span class="en">Step 3 · New files stay behind</span><span class="zh">第 3 步 · 新文件会留下</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">By default a stash holds only files Git already tracks. A brand-new file that was never added is untracked, so it stays in your folder and keeps showing as ?? in git status.</p>
-<p class="zh" style="margin:0 0 8px">默认情况下，stash 只存 Git 已经跟踪的文件。从未添加过的全新文件是未跟踪的，所以它留在你的文件夹里，并继续在 git status 中显示为 ??。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">By default a stash holds only files Git already tracks. A brand-new file that was never added is untracked, so it stays in your folder and keeps showing as ?? in git status. To shelve new files too, add -u (git stash -u).</p>
+<p class="zh" style="margin:0 0 8px">默认情况下，stash 只存 Git 已经跟踪的文件。从未添加过的全新文件是未跟踪的，所以它留在你的文件夹里，并继续在 git status 中显示为 ??。想把新文件也放上架子，加上 -u（git stash -u）。</p></div>
 <div class="try" id="p3"></div>
 <p class="en">Sort these habits as good or weak: tap a habit, then tap its group.</p>
 <p class="zh">把这些习惯分为好或弱：先点一个习惯，再点它所属的组。</p><div class="sc" id="g1"></div>
