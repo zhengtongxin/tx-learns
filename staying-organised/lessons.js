@@ -7,5 +7,6 @@ window.TRACK={id:'staying-organised',title:{en:'Staying organised',zh:'井井有
  {n:2,level:2,title:{en:"Tasks and notes",zh:"任务和笔记"},items:[
   {k:'f',file:'04-one-task-list.html',title:{en:"One task list",zh:"一张任务清单"}},
   {k:'c',file:'05-notes-you-can-find.html',title:{en:"Notes you can find",zh:"找得到的笔记"}},
-  {k:'c',file:'06-weekly-reset.html',title:{en:"Weekly reset",zh:"每周整理"}}]}
+  {k:'c',file:'06-weekly-reset.html',title:{en:"Weekly reset",zh:"每周整理"}},
+  {k:'c',file:'07-write-the-next-action.html',title:{en:"Write the next action",zh:"写下一步行动"}}]}
 ]};
