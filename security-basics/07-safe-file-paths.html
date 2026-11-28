@@ -7,13 +7,13 @@
 <div class="hero"><span class="tag"><span class="en">Protecting data · Lesson 4</span><span class="zh">保护数据 · 第 4 课</span></span><h1><span class="en">Safe file paths</span><span class="zh">安全的文件路径</span></h1><p class="meta"><span class="en">Stop file names that climb out of a folder: resolve the final path, check it stays inside, and prefer names you make yourself · ~9 min · reading and practice</span><span class="zh">挡住爬出文件夹的文件名：先化简最终路径，检查它仍在里面，并优先用自己生成的名字 · 约 9 分钟 · 阅读加练习</span></p></div>
 
 <h2><span class="en">Step 1 · Names that climb out</span><span class="zh">第 1 步 · 会爬出去的文件名</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A file name from a user is untrusted input too. The name ../secret.txt means “go up one folder”, so a program that saves or reads files in /app/uploads can be tricked into touching /app/secret.txt. This is called path traversal. Joining a base folder and a name does not stop it: the dots still climb.</p>
-<p class="zh" style="margin:0 0 8px">用户给的文件名同样是不可信的输入。名字 ../secret.txt 的意思是“上一级文件夹”，所以一个在 /app/uploads 里保存或读取文件的程序，可能被骗去碰 /app/secret.txt。这叫路径穿越。把基础文件夹和名字拼起来并不能挡住它：那些点照样往上爬。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A file name from a user is untrusted input too. The name ../secret.txt means “go up one folder”, so a program that saves or reads files in /app/uploads can be tricked into touching /app/secret.txt. This is called path traversal. Joining a base folder and a name does not stop it: the dots still climb. The paths here are Linux-style, with forward slashes; the same idea holds on Windows. The function normpath tidies the text of a path by cancelling each “folder/..” pair, and it does not look at the disk (or follow shortcuts).</p>
+<p class="zh" style="margin:0 0 8px">用户给的文件名同样是不可信的输入。名字 ../secret.txt 的意思是“上一级文件夹”，所以一个在 /app/uploads 里保存或读取文件的程序，可能被骗去碰 /app/secret.txt。这叫路径穿越。把基础文件夹和名字拼起来并不能挡住它：那些点照样往上爬。这里的路径是 Linux 风格的（用正斜杠），Windows 上道理相同。normpath 函数只整理路径的文字，把每一对“文件夹/..”抵消掉，它不会去看磁盘（也不跟随快捷方式）。</p></div>
 <div class="codebox" data-file="paths.py" data-lang="python">import posixpath as pp
 
 base = "/app/uploads"
 full = pp.join(base, "../secret.txt")
-print(pp.normpath(full))   # /app/secret.txt</div>
+print(pp.normpath(full))</div>
 <div class="try" id="p1"></div>
 <h2><span class="en">Step 2 · Absolute names win</span><span class="zh">第 2 步 · 绝对路径会胜出</span></h2>
 <div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A name that starts with a slash is an absolute path, and joining it with a base folder throws the base away. So “/etc/passwd” joined to /app/uploads is just /etc/passwd. Never trust a joined path until you have checked where it really points.</p>
@@ -29,6 +29,7 @@ base = "/app/uploads"
 def safe(name):
     full = pp.join(base, name)
     path = pp.normpath(full)
+    # the "/" rejects /app/uploads2
     return path.startswith(base + "/")
 
 print(safe("cat.png"))         # True
