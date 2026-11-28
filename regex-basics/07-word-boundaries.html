@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word boundaries | TX Learns</title>
+<meta name="description" content="Match whole words with a word boundary so a pattern does not fire inside longer words"><meta property="og:title" content="Word boundaries | TX Learns"><meta property="og:description" content="Match whole words with a word boundary so a pattern does not fire inside longer words"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/regex-basics/07-word-boundaries.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/regex-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/regex-basics/07-word-boundaries.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/regex-basics/07-word-boundaries.html","url":"https://tx-learns.vercel.app/regex-basics/07-word-boundaries.html","name":"Word boundaries","alternateName":"单词边界","description":"Match whole words with a word boundary so a pattern does not fire inside longer words","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Beginner","teaches":"Matching text","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Text patterns","url":"https://tx-learns.vercel.app/regex-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Text patterns","item":"https://tx-learns.vercel.app/regex-basics/index.html"},{"@type":"ListItem","position":3,"name":"Word boundaries","item":"https://tx-learns.vercel.app/regex-basics/07-word-boundaries.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Matching text · Lesson 4</span><span class="zh">匹配文本 · 第 4 课</span></span><h1><span class="en">Word boundaries</span><span class="zh">单词边界</span></h1><p class="meta"><span class="en">Match whole words with \b so a pattern does not fire inside longer words · ~9 min · reading and practice</span><span class="zh">用 \b 匹配整个单词，让模式不会在更长的单词里误触发 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · A match can hide inside a word</span><span class="zh">第 1 步 · 匹配可能藏在单词里面</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A plain pattern matches anywhere. Searching for cat in “cat concat cat.” finds three matches, because concat contains cat too. When you mean the word cat, a match inside another word is a mistake.</p>
+<p class="zh" style="margin:0 0 8px">普通的模式在任何位置都能匹配。在 “cat concat cat.” 里搜索 cat 会得到三个匹配，因为 concat 里也含有 cat。当你要找的是单词 cat 时，藏在别的单词里的匹配就是错误。</p></div>
+<div class="codebox" data-file="boundary.py" data-lang="python">import re
+text = "cat concat cat."
+print(len(re.findall("cat", text)))
+print(re.findall(r"\bcat\b", text))</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · \b marks the edge of a word</span><span class="zh">第 2 步 · \b 标出单词的边缘</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">\b matches no character: it matches the edge between a word character (a letter, digit or underscore) and anything else, or the start or end of the text. Put it on both sides, as in \bcat\b, to match only the whole word. That gives two matches in the example above, and \b also stops at punctuation, so the full stop right after the last cat is fine.</p>
+<p class="zh" style="margin:0 0 8px">\b 不匹配任何字符：它匹配单词字符（字母、数字或下划线）与其他字符之间的边缘，或文本的开头和结尾。把它放在两侧，像 \bcat\b 这样，就只匹配完整的单词。上面的例子里得到两个匹配，\b 在标点处同样成立，所以最后一个 cat 紧跟的句号也没问题。</p></div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · Use a raw string</span><span class="zh">第 3 步 · 使用原始字符串</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">In Python, write the pattern as a raw string, r"\bcat\b". Without the r, Python reads \b as a backspace character before the regex ever sees it, and the pattern quietly stops working. A \b on one side only is useful too: \bcat matches words that start with cat.</p>
+<p class="zh" style="margin:0 0 8px">在 Python 里，把模式写成原始字符串 r"\bcat\b"。没有 r 的话，Python 会先把 \b 读成退格字符，正则根本看不到它，模式就悄悄失效了。只在一侧加 \b 也有用：\bcat 匹配以 cat 开头的单词。</p></div>
+<div class="try" id="p3"></div>
+<p class="en">Sort these habits as good or weak: tap a habit, then tap its group.</p>
+<p class="zh">把这些习惯分为好或弱：先点一个习惯，再点它所属的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Run the lesson code on the text "cat concat category" with \bcat and then with \bcat\b, and compare the results (the first finds 2, the second 1).</span><span class="zh"><b>动手做：</b>用文本 "cat concat category" 运行本课的代码，先用 \bcat，再用 \bcat\b，比较结果（前者找到 2 个，后者 1 个）。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Check that every pattern you wrote has an r before the opening quote.</span><span class="zh"><b>核对：</b>核对你写的每个模式，开引号前都有 r。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• A plain pattern matches inside longer words.<br>• \b matches the edge of a word, not a character.<br>• Put \b on both sides to match only the whole word.<br>• Write the pattern as a raw string, r"...", so \b survives.<br>• \bcat matches words that start with cat; cat\b matches words that end with cat.</p><p class="zh" style="margin:0">• 普通模式会在更长的单词里匹配。<br>• \b 匹配单词的边缘，而不是一个字符。<br>• 两侧都加 \b，才只匹配完整的单词。<br>• 把模式写成原始字符串 r"..."，\b 才不会被改掉。<br>• \bcat 匹配以 cat 开头的单词；cat\b 匹配以 cat 结尾的单词。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>Text patterns</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know how to build a pattern with classes, repeats and groups (see “Groups and choices”).","zh":"知道怎样用字符类、重复和分组构建模式（见“分组与选择”）。"},"goals":{"en":["A match can hide inside a word","\\b marks the edge of a word","Use a raw string"],"zh":["匹配可能藏在单词里面","\\b 标出单词的边缘","使用原始字符串"]},"prev":["03-groups-and-choices.html"]}}</script>
+<script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=feb871f2"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/07-word-boundaries.js?v=39d33ef2"></script></body></html>
