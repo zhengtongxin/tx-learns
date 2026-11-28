@@ -7,5 +7,6 @@ window.TRACK={id:'learning-with-ai',title:{en:'Learning with AI',zh:'借 AI 学�
  {n:2,level:2,title:{en:"Making it stick",zh:"让它记得住"},items:[
   {k:'f',file:'04-summaries-without-skipping.html',title:{en:"Summaries without skipping",zh:"摘要，但不省力"}},
   {k:'c',file:'05-plan-and-practise.html',title:{en:"Plan and practise",zh:"做计划，多练习"}},
-  {k:'c',file:'06-when-to-put-it-away.html',title:{en:"When to put it away",zh:"什么时候该放下它"}}]}
+  {k:'c',file:'06-when-to-put-it-away.html',title:{en:"When to put it away",zh:"什么时候该放下它"}},
+  {k:'c',file:'07-test-yourself-without-it.html',title:{en:"Test yourself without it",zh:"不靠它自测"}}]}
 ]};
