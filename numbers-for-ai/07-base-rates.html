@@ -7,23 +7,23 @@
 <div class="hero"><span class="tag"><span class="en">Everyday statistics · Lesson 4</span><span class="zh">日常统计 · 第 4 课</span></span><h1><span class="en">Base rates</span><span class="zh">基础比率</span></h1><p class="meta"><span class="en">See why a good detector can still raise mostly false alarms when the thing it looks for is rare, and count it out · ~9 min · reading and practice</span><span class="zh">看清为什么当要找的东西很罕见时，好的检测器也可能大多是误报，并把它数出来 · 约 9 分钟 · 阅读加练习</span></p></div>
 
 <h2><span class="en">Step 1 · Rare things and common alarms</span><span class="zh">第 1 步 · 罕见的事与常见的警报</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A detector can be good and still be wrong most of the time it raises an alarm. Take 1,000 files where 10 are bad. A scanner catches 9 of the 10 bad ones, but also wrongly flags 1 in 10 of the 990 good ones, which is 99 files. It raises 9 + 99 = 108 alarms, and only 9 of them are real.</p>
-<p class="zh" style="margin:0 0 8px">一个检测器可以很好，却仍然在它报警的大多数时候是错的。设想 1,000 个文件里有 10 个是坏的。扫描器能抓到 10 个坏文件中的 9 个，但也会误报 990 个好文件中的十分之一，也就是 99 个。它一共报警 9 + 99 = 108 次，其中只有 9 次是真的。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A detector can be good and still be wrong most of the time it raises an alarm. Take 1,000 files where 10 are bad. A scanner catches 9 of the 10 bad ones, but also wrongly flags 1 in 10 of the 990 good ones, which is 99 files (a wrong alarm is called a false alarm). In the code, // is whole-number division, so bad * 9 // 10 keeps 9 of every 10 bad files. It raises 9 + 99 = 108 alarms, and only 9 of them are real.</p>
+<p class="zh" style="margin:0 0 8px">一个检测器可以很好，却仍然在它报警的大多数时候是错的。设想 1,000 个文件里有 10 个是坏的。扫描器能抓到 10 个坏文件中的 9 个，但也会误报 990 个好文件中的十分之一，也就是 99 个（错误的警报叫误报）。代码里的 // 是整数除法，所以 bad * 9 // 10 表示保留每 10 个坏文件中的 9 个。它一共报警 9 + 99 = 108 次，其中只有 9 次是真的。</p></div>
 <div class="codebox" data-file="rates.py" data-lang="python">total = 1000
 bad = 10
 good = total - bad
-hits = bad * 9 // 10
+hits = bad * 9 // 10   # 9 in 10
 false_alarms = good // 10
 flagged = hits + false_alarms
 print(hits / flagged)</div>
 <div class="try" id="p1"></div>
 <h2><span class="en">Step 2 · Count the crowd, not the test</span><span class="zh">第 2 步 · 数人群，而不是看检测</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">The chance that an alarm is real depends on how common the thing is, called the base rate. Here 9 of 108 alarms are real, about 8.3%, even though the scanner catches 90% of bad files. The easy way to see this is to count people or files, as above, instead of trusting the 90% figure alone.</p>
-<p class="zh" style="margin:0 0 8px">一次警报是真的有多大可能，取决于这件事本身有多常见，这叫基础比率。这里 108 次警报中有 9 次是真的，约 8.3%，尽管扫描器能抓到 90% 的坏文件。看清这一点最简单的办法，就是像上面那样数一数人或文件，而不是只相信那个 90%。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">The chance that an alarm is real depends on how common the thing is, called the base rate. Here 9 of 108 alarms are real, about 8.3% (the first box prints 0.083, the same share as a fraction; round(x, 1) keeps one decimal place), even though the scanner catches 90% of bad files. The easy way to see this is to count people or files, as above, instead of trusting the 90% figure alone.</p>
+<p class="zh" style="margin:0 0 8px">一次警报是真的有多大可能，取决于这件事本身有多常见，这叫基础比率。这里 108 次警报中有 9 次是真的，约 8.3%（第一个代码框打印的 0.083 是同一个占比的小数形式；round(x, 1) 表示保留一位小数），尽管扫描器能抓到 90% 的坏文件。看清这一点最简单的办法，就是像上面那样数一数人或文件，而不是只相信那个 90%。</p></div>
 <div class="try" id="p2"></div>
 <h2><span class="en">Step 3 · Change the base rate</span><span class="zh">第 3 步 · 改变基础比率</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">If bad files were common, the same scanner would be far more trustworthy. With 100 bad files in 1,000, it catches 90 and wrongly flags 90 of the 900 good ones, so half of its alarms are real. So before you trust an alarm, a spam flag or a model score, ask how common the thing is.</p>
-<p class="zh" style="margin:0 0 8px">如果坏文件很常见，同一个扫描器就可靠得多。1,000 个文件里有 100 个坏的，它抓到 90 个，同时误报 900 个好文件中的 90 个，所以它的警报有一半是真的。因此在相信一次警报、一个垃圾邮件标记或一个模型分数之前，先问问这件事有多常见。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">If bad files were common, the same scanner would be far more trustworthy. With 100 bad files in 1,000, it catches 90 and wrongly flags 90 of the 900 good ones, so half of its alarms are real. So before you trust an alarm, a spam flag or a model’s confidence number, ask how common the thing is.</p>
+<p class="zh" style="margin:0 0 8px">如果坏文件很常见，同一个扫描器就可靠得多。1,000 个文件里有 100 个坏的，它抓到 90 个，同时误报 900 个好文件中的 90 个，所以它的警报有一半是真的。因此在相信一次警报、一个垃圾邮件标记或模型给出的把握度数字之前，先问问这件事有多常见。</p></div>
 <div class="try" id="p3"></div>
 <p class="en">Sort these habits as good or weak: tap a habit, then tap its group.</p>
 <p class="zh">把这些习惯分为好或弱：先点一个习惯，再点它所属的组。</p><div class="sc" id="g1"></div>
