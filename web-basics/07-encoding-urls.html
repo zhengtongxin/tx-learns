@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encoding URLs | TX Learns</title>
+<meta name="description" content="Encode special characters in a URL, build a query with code and decode it back"><meta property="og:title" content="Encoding URLs | TX Learns"><meta property="og:description" content="Encode special characters in a URL, build a query with code and decode it back"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/web-basics/07-encoding-urls.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/web-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/web-basics/07-encoding-urls.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/web-basics/07-encoding-urls.html","url":"https://tx-learns.vercel.app/web-basics/07-encoding-urls.html","name":"Encoding URLs","alternateName":"编码 URL","description":"Encode special characters in a URL, build a query with code and decode it back","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Beginner","teaches":"How the web talks","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Web basics","url":"https://tx-learns.vercel.app/web-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Web basics","item":"https://tx-learns.vercel.app/web-basics/index.html"},{"@type":"ListItem","position":3,"name":"Encoding URLs","item":"https://tx-learns.vercel.app/web-basics/07-encoding-urls.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">How the web talks · Lesson 4</span><span class="zh">网络怎样对话 · 第 4 课</span></span><h1><span class="en">Encoding URLs</span><span class="zh">编码 URL</span></h1><p class="meta"><span class="en">Encode special characters in a URL, build a query with code and decode it back · ~9 min · reading and practice</span><span class="zh">给 URL 里的特殊字符编码，用代码构建查询串，再把它解码回来 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · Some characters are not allowed</span><span class="zh">第 1 步 · 有些字符不能直接出现</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A URL can only carry a limited set of characters. A space, an & or a ? inside a value would be mistaken for the URL’s own structure, so it is written as a percent code: a space becomes %20 and & becomes %26. Python’s quote does this: quote('a b&c') gives a%20b%26c.</p>
+<p class="zh" style="margin:0 0 8px">URL 只能携带有限的一组字符。值里的空格、& 或 ? 会被误认成 URL 自身的结构，所以要写成百分号编码：空格变成 %20，& 变成 %26。Python 的 quote 就做这件事：quote('a b&c') 得到 a%20b%26c。</p></div>
+<div class="codebox" data-file="encode.py" data-lang="python">from urllib.parse import quote
+print(quote("a b&c"))
+print(quote("100%"))</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · Build a query with urlencode</span><span class="zh">第 2 步 · 用 urlencode 构建查询串</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Do not glue a query together by hand. Give urlencode a dictionary and it encodes every value and joins the pairs with &. A value that contains & stays safe: urlencode({'q': 'a&b'}) gives q=a%26b, so the server still sees one value.</p>
+<p class="zh" style="margin:0 0 8px">不要手工拼接查询串。把字典交给 urlencode，它会编码每个值，并用 & 连接各对。包含 & 的值也是安全的：urlencode({'q': 'a&b'}) 得到 q=a%26b，服务器仍然看到一个值。</p></div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · Decode it back</span><span class="zh">第 3 步 · 再解码回来</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Reading a query is the reverse. parse_qs decodes the percent codes and also turns + back into a space, so parse_qs('q=red+shoes')['q'] gives ['red shoes']. A + in a query means a space, so a real plus sign in a value must be sent as %2B.</p>
+<p class="zh" style="margin:0 0 8px">读取查询串是反过来的过程。parse_qs 会解码百分号编码，也会把 + 变回空格，所以 parse_qs('q=red+shoes')['q'] 得到 ['red shoes']。查询串里的 + 表示空格，所以值里真正的加号必须写成 %2B。</p></div>
+<div class="try" id="p3"></div>
+<p class="en">Sort these habits as good or weak: tap a habit, then tap its group.</p>
+<p class="zh">把这些习惯分为好或弱：先点一个习惯，再点它所属的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Run the code box, then change the text to "x y" and print again.</span><span class="zh"><b>动手做：</b>运行代码框，然后把文本改成 "x y" 再打印一次。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Check that the space came out as %20.</span><span class="zh"><b>核对：</b>核对空格变成了 %20。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• A space, & or ? in a value must be written as a percent code.<br>• quote turns a space into %20 and & into %26.<br>• urlencode builds a safe query from a dictionary.<br>• parse_qs decodes percent codes and turns + back into a space.<br>• A real plus sign in a value is sent as %2B.</p><p class="zh" style="margin:0">• 值里的空格、& 或 ? 必须写成百分号编码。<br>• quote 把空格变成 %20，把 & 变成 %26。<br>• urlencode 用字典构建安全的查询串。<br>• parse_qs 解码百分号编码，并把 + 变回空格。<br>• 值里真正的加号要写成 %2B。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>Web basics</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know the parts of a URL and what a query is (see “Requests and responses”).","zh":"知道 URL 的组成和查询串是什么（见“请求与响应”）。"},"goals":{"en":["Some characters are not allowed","Build a query with urlencode","Decode it back"],"zh":["有些字符不能直接出现","用 urlencode 构建查询串","再解码回来"]},"prev":["03-json-data.html"]}}</script>
+<script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=347a09ec"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/07-encoding-urls.js?v=2c3f0cd1"></script></body></html>
