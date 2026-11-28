@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Greedy and lazy | TX Learns</title>
+<meta name="description" content="See why a repeat takes as much text as it can, and stop it early with a question mark or a class"><meta property="og:title" content="Greedy and lazy | TX Learns"><meta property="og:description" content="See why a repeat takes as much text as it can, and stop it early with a question mark or a class"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/regex-basics/08-greedy-and-lazy.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/regex-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/regex-basics/08-greedy-and-lazy.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/regex-basics/08-greedy-and-lazy.html","url":"https://tx-learns.vercel.app/regex-basics/08-greedy-and-lazy.html","name":"Greedy and lazy","alternateName":"贪婪与懒惰","description":"See why a repeat takes as much text as it can, and stop it early with a question mark or a class","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Beginner","teaches":"Matching text","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Text patterns","url":"https://tx-learns.vercel.app/regex-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Text patterns","item":"https://tx-learns.vercel.app/regex-basics/index.html"},{"@type":"ListItem","position":3,"name":"Greedy and lazy","item":"https://tx-learns.vercel.app/regex-basics/08-greedy-and-lazy.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Matching text · Lesson 5</span><span class="zh">匹配文本 · 第 5 课</span></span><h1><span class="en">Greedy and lazy</span><span class="zh">贪婪与懒惰</span></h1><p class="meta"><span class="en">See why a repeat takes as much text as it can, and stop it early with a question mark or a class · ~9 min · reading and practice</span><span class="zh">看清重复为什么会尽量多取文本，并用问号或字符类让它提前停下 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · Repeats grab as much as they can</span><span class="zh">第 1 步 · 重复会尽量多抓</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A repeat such as .* is greedy: it takes as much text as it can and still lets the whole pattern match. On the text say "hi" or "bye", the pattern "(.*)" starts at the first quote but reaches the last one, so the group holds hi" or "bye, not just hi.</p>
+<p class="zh" style="margin:0 0 8px">像 .* 这样的重复是贪婪的：在整个模式仍能匹配的前提下，它会尽量多取文本。在文本 say "hi" or "bye" 里，模式 "(.*)" 从第一个引号开始，却一直走到最后一个引号，所以分组里是 hi" or "bye，而不只是 hi。</p></div>
+<div class="codebox" data-file="greedy.py" data-lang="python">import re
+text = 'say "hi" or "bye"'
+print(re.search(r'"(.*)"', text).group(1))
+print(re.search(r'"(.*?)"', text).group(1))</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · A question mark makes it lazy</span><span class="zh">第 2 步 · 加问号就变懒惰</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Add ? after a repeat to make it lazy: .*? takes as little as it can, so it stops at the first closing quote. The second print in the code box shows hi. Lazy versions exist for the other repeats too, such as +? and *?.</p>
+<p class="zh" style="margin:0 0 8px">在重复后面加 ? 就变成懒惰：.*? 尽量少取，所以在第一个结束引号处就停下。代码框里的第二个 print 显示 hi。其他重复也有懒惰版本，比如 +? 和 *?。</p></div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · A class can be clearer</span><span class="zh">第 3 步 · 字符类有时更清楚</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Often a negated class says it better: "([^"]*)" means a quote, then any run of characters that are not a quote, then a quote. It cannot run past the closing quote, and findall returns every quoted piece: ['hi', 'bye'].</p>
+<p class="zh" style="margin:0 0 8px">很多时候用取反的字符类说得更清楚："([^"]*)" 表示一个引号，然后是任意一串不是引号的字符，再是一个引号。它不可能越过结束引号，findall 会返回每一段被引起来的内容：['hi', 'bye']。</p></div>
+<div class="try" id="p3"></div>
+<p class="en">Sort these habits as good or weak: tap a habit, then tap its group.</p>
+<p class="zh">把这些习惯分为好或弱：先点一个习惯，再点它所属的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Run the lesson code, then change the text to have three quoted pieces and read both results.</span><span class="zh"><b>动手做：</b>运行本课的代码，然后把文本改成有三段被引起来的内容，看两个结果。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Check that the lazy pattern returns the first piece only.</span><span class="zh"><b>核对：</b>核对懒惰模式只返回第一段。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• A repeat such as .* is greedy: it takes as much as it can.<br>• Add ? after a repeat to make it lazy and stop at the first match of what follows.<br>• A negated class such as [^"]* cannot cross its own marker.<br>• findall with a lazy or class pattern returns every piece.<br>• Test on text with two pieces, so a greedy mistake shows.</p><p class="zh" style="margin:0">• 像 .* 这样的重复是贪婪的：会尽量多取。<br>• 在重复后面加 ?，它就变懒惰，在后面内容第一次匹配处停下。<br>• 像 [^"]* 这样取反的字符类不会越过自己的标记。<br>• 用懒惰或字符类模式，findall 返回每一段。<br>• 用有两段内容的文本测试，贪婪的错误才会显现。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>Text patterns</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know the repeats and groups (see “Repeats and anchors” and “Groups and choices”).","zh":"知道重复和分组（见“重复与锚点”和“分组与选择”）。"},"goals":{"en":["Repeats grab as much as they can","A question mark makes it lazy","A class can be clearer"],"zh":["重复会尽量多抓","加问号就变懒惰","字符类有时更清楚"]},"prev":["02-repeats-and-anchors.html"]}}</script>
+<script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=88eb7f14"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/08-greedy-and-lazy.js?v=284b13e4"></script></body></html>
