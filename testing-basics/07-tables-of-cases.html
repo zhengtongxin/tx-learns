@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tables of cases | TX Learns</title>
+<meta name="description" content="Test many inputs with one loop, see which cases fail, and keep every bug as a new case"><meta property="og:title" content="Tables of cases | TX Learns"><meta property="og:description" content="Test many inputs with one loop, see which cases fail, and keep every bug as a new case"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/testing-basics/07-tables-of-cases.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/testing-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/testing-basics/07-tables-of-cases.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/testing-basics/07-tables-of-cases.html","url":"https://tx-learns.vercel.app/testing-basics/07-tables-of-cases.html","name":"Tables of cases","alternateName":"用例表","description":"Test many inputs with one loop, see which cases fail, and keep every bug as a new case","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Beginner","teaches":"Checking your code","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Testing basics","url":"https://tx-learns.vercel.app/testing-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Testing basics","item":"https://tx-learns.vercel.app/testing-basics/index.html"},{"@type":"ListItem","position":3,"name":"Tables of cases","item":"https://tx-learns.vercel.app/testing-basics/07-tables-of-cases.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Checking your code · Lesson 4</span><span class="zh">检查你的代码 · 第 4 课</span></span><h1><span class="en">Tables of cases</span><span class="zh">用例表</span></h1><p class="meta"><span class="en">Test many inputs with one loop, see which cases fail, and keep every bug as a new case · ~9 min · reading and practice</span><span class="zh">用一个循环测试多组输入，看出哪些用例失败，并把每个 bug 留成新用例 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · One test, many cases</span><span class="zh">第 1 步 · 一个测试，多组用例</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Checking a function with one assert per case gets repetitive. Put the cases in a list of (input, expected) pairs and loop over them. Adding a case is then one new line, not a new block of code, so you are more likely to add it.</p>
+<p class="zh" style="margin:0 0 8px">每组用例写一条 assert，很快就会重复。把用例放进一个由 (输入, 期望值) 组成的列表，然后循环。这样加一组用例只是多一行，而不是多一段代码，你也就更愿意去加。</p></div>
+<div class="codebox" data-file="cases.py" data-lang="python">def double(n):
+    return n * 2
+
+cases = [(0, 0), (3, 6), (-2, -4)]
+for given, expected in cases:
+    assert double(given) == expected
+print("all passed")</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · Find which case failed</span><span class="zh">第 2 步 · 找出哪组用例失败了</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A loop with assert stops at the first failure and says little. To see every failing case at once, collect them in a list instead: if double is wrong for negative numbers, the list holds exactly the cases that broke, such as [(-2, -4)]. Then you know what to fix without guessing.</p>
+<p class="zh" style="margin:0 0 8px">带 assert 的循环会在第一个失败处停下，信息也不多。想一次看到所有失败的用例，就把它们收集进一个列表：如果 double 对负数算错了，列表里恰好装着出问题的用例，比如 [(-2, -4)]。这样你不用猜就知道该修什么。</p></div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · Every bug becomes a case</span><span class="zh">第 3 步 · 每个 bug 都变成一组用例</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">When you find a bug, first add the failing input as a new row, watch the test fail, then fix the code. The row stays forever, so the same bug cannot come back unnoticed. Start with the usual edge cases too: zero, a negative number and an empty value.</p>
+<p class="zh" style="margin:0 0 8px">发现 bug 时，先把出错的输入加成新的一行，看着测试失败，再去修代码。这一行会一直留着，同一个 bug 就不会悄悄回来。也要一开始就放进常见的边界情况：零、负数和空值。</p></div>
+<div class="try" id="p3"></div>
+<p class="en">Sort these habits as good or weak: tap a habit, then tap its group.</p>
+<p class="zh">把这些习惯分为好或弱：先点一个习惯，再点它所属的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Run the code box, then add the row (10, 20) and run it again.</span><span class="zh"><b>动手做：</b>运行代码框，然后加上一行 (10, 20) 再运行一次。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Change double to return n + 1 and check that the assert now fails.</span><span class="zh"><b>核对：</b>把 double 改成返回 n + 1，核对 assert 现在会失败。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• List the cases as (input, expected) pairs and loop over them.<br>• A new case is one new line.<br>• Collect failing cases in a list to see them all at once.<br>• Turn every bug into a new row, and keep it.<br>• Start with zero, a negative number and an empty value.</p><p class="zh" style="margin:0">• 把用例写成 (输入, 期望值) 的列表，再循环。<br>• 新增一组用例只是多一行。<br>• 把失败的用例收集进列表，一次看全。<br>• 把每个 bug 变成新的一行，并一直留着。<br>• 一开始就放进零、负数和空值。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>Testing basics</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know how to write an assert and a test function (see “Edge cases”).","zh":"知道怎样写 assert 和测试函数（见“边界情况”）。"},"goals":{"en":["One test, many cases","Find which case failed","Every bug becomes a case"],"zh":["一个测试，多组用例","找出哪组用例失败了","每个 bug 都变成一组用例"]},"prev":["03-edge-cases.html"]}}</script>
+<script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=b90378fb"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/07-tables-of-cases.js?v=f8e96808"></script></body></html>
