@@ -15,12 +15,12 @@ print(re.search(r'"(.*)"', text).group(1))
 print(re.search(r'"(.*?)"', text).group(1))</div>
 <div class="try" id="p1"></div>
 <h2><span class="en">Step 2 · A question mark makes it lazy</span><span class="zh">第 2 步 · 加问号就变懒惰</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Add ? after a repeat to make it lazy: .*? takes as little as it can, so it stops at the first closing quote. The second print in the code box shows hi. Lazy versions exist for the other repeats too, such as +? and *?.</p>
-<p class="zh" style="margin:0 0 8px">在重复后面加 ? 就变成懒惰：.*? 尽量少取，所以在第一个结束引号处就停下。代码框里的第二个 print 显示 hi。其他重复也有懒惰版本，比如 +? 和 *?。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Add ? after a repeat to make it lazy (this ? is not the optional ? you met before): the second pattern in the code box above, "(.*?)", is lazy: .*? takes as little as it can, so it stops at the first closing quote. The second print in the code box shows hi. Lazy versions exist for the other repeats too, such as +? and *?.</p>
+<p class="zh" style="margin:0 0 8px">在重复后面加 ? 就变成懒惰（这个 ? 不是你以前见过的“可选”的 ?）：上面代码框里的第二个模式 "(.*?)" 就是懒惰的：.*? 尽量少取，所以在第一个结束引号处就停下。代码框里的第二个 print 显示 hi。其他重复也有懒惰版本，比如 +? 和 *?。</p></div>
 <div class="try" id="p2"></div>
 <h2><span class="en">Step 3 · A class can be clearer</span><span class="zh">第 3 步 · 字符类有时更清楚</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Often a negated class says it better: "([^"]*)" means a quote, then any run of characters that are not a quote, then a quote. It cannot run past the closing quote, and findall returns every quoted piece: ['hi', 'bye'].</p>
-<p class="zh" style="margin:0 0 8px">很多时候用取反的字符类说得更清楚："([^"]*)" 表示一个引号，然后是任意一串不是引号的字符，再是一个引号。它不可能越过结束引号，findall 会返回每一段被引起来的内容：['hi', 'bye']。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Often a negated class says it better. [^"] means any one character except a quote, the ^ inside the brackets meaning not. "([^"]*)" means a quote, then any run of characters that are not a quote, then a quote. It cannot run past the closing quote, and findall returns what the parentheses capture, every quoted piece: ['hi', 'bye'].</p>
+<p class="zh" style="margin:0 0 8px">很多时候用取反的字符类说得更清楚。[^"] 表示除引号以外的任意一个字符，方括号里的 ^ 表示“不是”。"([^"]*)" 表示一个引号，然后是任意一串不是引号的字符，再是一个引号。它不可能越过结束引号，findall 返回括号捕获到的内容，也就是每一段被引起来的内容：['hi', 'bye']。</p></div>
 <div class="try" id="p3"></div>
 <p class="en">Sort these habits as good or weak: tap a habit, then tap its group.</p>
 <p class="zh">把这些习惯分为好或弱：先点一个习惯，再点它所属的组。</p><div class="sc" id="g1"></div>
