@@ -8,5 +8,6 @@ window.TRACK={id:'terminal-basics',title:{en:'Terminal basics',zh:'终端基础'
  {n:2,level:1,title:{en:"Combining and automating",zh:"组合与自动化"},items:[
   {k:'f',file:'04-pipes-and-redirects.html',title:{en:"Pipes and redirects",zh:"管道与重定向"}},
   {k:'c',file:'05-environment-and-permissions.html',title:{en:"Environment and permissions",zh:"环境与权限"}},
-  {k:'c',file:'06-small-scripts.html',title:{en:"Small scripts",zh:"小脚本"}}]}
+  {k:'c',file:'06-small-scripts.html',title:{en:"Small scripts",zh:"小脚本"}},
+  {k:'c',file:'08-archives.html',title:{en:"Archives",zh:"打包与解包"}}]}
 ]};
