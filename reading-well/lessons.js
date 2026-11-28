@@ -7,5 +7,6 @@ window.TRACK={id:'reading-well',title:{en:'Reading well',zh:'读得明白'},topi
  {n:2,level:2,title:{en:"Keeping what you read",zh:"记住读过的内容"},items:[
   {k:'f',file:'04-notes-in-your-own-words.html',title:{en:"Notes in your own words",zh:"用自己的话做笔记"}},
   {k:'c',file:'05-say-it-back.html',title:{en:"Say it back",zh:"复述出来"}},
-  {k:'c',file:'06-connect-and-revisit.html',title:{en:"Connect and revisit",zh:"联系与回顾"}}]}
+  {k:'c',file:'06-connect-and-revisit.html',title:{en:"Connect and revisit",zh:"联系与回顾"}},
+  {k:'c',file:'07-one-line-takeaways.html',title:{en:"One-line takeaways",zh:"一句话要点"}}]}
 ]};
