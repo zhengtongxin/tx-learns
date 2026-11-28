@@ -4,22 +4,25 @@
 <meta name="updated" content="2026-11-29">
 <link rel="canonical" href="https://tx-learns.vercel.app/debugging-basics/07-classic-bugs.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/debugging-basics/07-classic-bugs.html","url":"https://tx-learns.vercel.app/debugging-basics/07-classic-bugs.html","name":"Classic bugs","alternateName":"经典 bug","description":"Spot three old favourites: off by one, text that looks like a number and a default list that remembers","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Beginner","teaches":"Finding the bug","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Debugging","url":"https://tx-learns.vercel.app/debugging-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Debugging","item":"https://tx-learns.vercel.app/debugging-basics/index.html"},{"@type":"ListItem","position":3,"name":"Classic bugs","item":"https://tx-learns.vercel.app/debugging-basics/07-classic-bugs.html"}]}]}</script></head><body>
 <div class="wrap"><nav class="side"></nav><main>
-<div class="hero"><span class="tag"><span class="en">Finding the bug · Lesson 4</span><span class="zh">找到问题 · 第 4 课</span></span><h1><span class="en">Classic bugs</span><span class="zh">经典 bug</span></h1><p class="meta"><span class="en">Spot three old favourites: off by one, text that looks like a number and a default list that remembers · ~9 min · reading and practice</span><span class="zh">认出三个老熟人：差一个、看起来像数字的文字，以及会记事的默认列表 · 约 9 分钟 · 阅读加练习</span></p></div>
+<div class="hero"><span class="tag"><span class="en">Finding the bug · Lesson 4</span><span class="zh">找到问题 · 第 4 课</span></span><h1><span class="en">Classic bugs</span><span class="zh">经典 bug</span></h1><p class="meta"><span class="en">Spot three old favourites: off by one, text that looks like a number and a default list that remembers · ~9 min · reading and practice</span><span class="zh">认出三个老毛病：差一个、看起来像数字的文字，以及会记事的默认列表 · 约 9 分钟 · 阅读加练习</span></p></div>
 
 <h2><span class="en">Step 1 · Off by one</span><span class="zh">第 1 步 · 差一个</span></h2>
 <div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Many bugs are old friends. The most common is off by one: a loop that stops one step early or starts one step late. In Python, range(1, n) starts at 1 but stops before n, so the last number is never used. Here total(4) should add 1 + 2 + 3 + 4 = 10, but the loop stops at 3 and gives 6. When a total or a count is a little short or a little long, check the loop edges first.</p>
-<p class="zh" style="margin:0 0 8px">很多 bug 是老熟人。最常见的是“差一个”：循环早停一步或晚开始一步。在 Python 里，range(1, n) 从 1 开始，但在 n 之前停下，所以最后一个数从来没被用到。这里 total(4) 本应是 1 + 2 + 3 + 4 = 10，但循环在 3 就停了，结果是 6。总数或个数略少或略多时，先检查循环的边界。</p></div>
+<p class="zh" style="margin:0 0 8px">很多 bug 是老毛病。最常见的是“差一个”：循环早停一步或晚开始一步。在 Python 里，range(1, n) 从 1 开始，但在 n 之前停下，所以最后一个数从来没被用到。这里 total(4) 本应是 1 + 2 + 3 + 4 = 10，但循环在 3 就停了，结果是 6。总数或个数略少或略多时，先检查循环的边界。</p></div>
 <div class="codebox" data-file="classic.py" data-lang="python">def total(n):
-    s = 0
+    result = 0
     for i in range(1, n):
-        s += i
-    return s
+        result += i   # add i to the running sum
+    return result
 
 print(total(4))   # 6, not 10</div>
 <div class="try" id="p1"></div>
 <h2><span class="en">Step 2 · Text that looks like a number</span><span class="zh">第 2 步 · 看起来像数字的文字</span></h2>
 <div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Text and numbers behave differently. Text is compared one character at a time, so "10" sorts before "9" because "1" comes before "9". Data read from a file or a form arrives as text, so convert it with int() before you sort or compare it. The sorted() function returns a new list in order, smallest first.</p>
 <p class="zh" style="margin:0 0 8px">文字和数字的表现不同。文字是一个字符一个字符比较的，所以 "10" 排在 "9" 前面，因为 "1" 在 "9" 之前。从文件或表单读来的数据是文字，排序或比较前要先用 int() 转换。sorted() 函数返回一个按顺序（从小到大）排好的新列表。</p></div>
+<div class="codebox" data-file="convert.py" data-lang="python">words = ["10", "9", "2"]
+numbers = [int(w) for w in words]
+print(sorted(numbers))   # [2, 9, 10]</div>
 <div class="try" id="p2"></div>
 <h2><span class="en">Step 3 · A list that remembers</span><span class="zh">第 3 步 · 会记事的列表</span></h2>
 <div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A default value such as items=[] is made once, when the function is defined, not on every call. Each call that uses the default shares the same list, so earlier calls leak into later ones. The usual fix is items=None and a new list inside the function, as in the box below.</p>
