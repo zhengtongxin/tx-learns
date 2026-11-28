@@ -7,8 +7,8 @@
 <div class="hero"><span class="tag"><span class="en">Checking your code · Lesson 4</span><span class="zh">检查你的代码 · 第 4 课</span></span><h1><span class="en">Tables of cases</span><span class="zh">用例表</span></h1><p class="meta"><span class="en">Test many inputs with one loop, see which cases fail, and keep every bug as a new case · ~9 min · reading and practice</span><span class="zh">用一个循环测试多组输入，看出哪些用例失败，并把每个 bug 留成新用例 · 约 9 分钟 · 阅读加练习</span></p></div>
 
 <h2><span class="en">Step 1 · One test, many cases</span><span class="zh">第 1 步 · 一个测试，多组用例</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Checking a function with one assert per case gets repetitive. Put the cases in a list of (input, expected) pairs and loop over them. Adding a case is then one new line, not a new block of code, so you are more likely to add it.</p>
-<p class="zh" style="margin:0 0 8px">每组用例写一条 assert，很快就会重复。把用例放进一个由 (输入, 期望值) 组成的列表，然后循环。这样加一组用例只是多一行，而不是多一段代码，你也就更愿意去加。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Checking a function with one assert per case gets repetitive. Put the cases in a list of (input, expected) pairs and loop over them. Adding a case is then one new line, not a new block of code, so you are more likely to add it. Save the code in a file and run it with python cases.py. If a case is wrong, assert stops the program with an AssertionError.</p>
+<p class="zh" style="margin:0 0 8px">每组用例写一条 assert，很快就会重复。把用例放进一个由 (输入, 期望值) 组成的列表，然后循环。这样加一组用例只是多一行，而不是多一段代码，你也就更愿意去加。把代码存成文件，用 python cases.py 运行。如果某组用例不对，assert 会让程序停下，并报 AssertionError。</p></div>
 <div class="codebox" data-file="cases.py" data-lang="python">def double(n):
     return n * 2
 
@@ -18,8 +18,17 @@ for given, expected in cases:
 print("all passed")</div>
 <div class="try" id="p1"></div>
 <h2><span class="en">Step 2 · Find which case failed</span><span class="zh">第 2 步 · 找出哪组用例失败了</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A loop with assert stops at the first failure and says little. To see every failing case at once, collect them in a list instead: if double is wrong for negative numbers, the list holds exactly the cases that broke, such as [(-2, -4)]. Then you know what to fix without guessing.</p>
-<p class="zh" style="margin:0 0 8px">带 assert 的循环会在第一个失败处停下，信息也不多。想一次看到所有失败的用例，就把它们收集进一个列表：如果 double 对负数算错了，列表里恰好装着出问题的用例，比如 [(-2, -4)]。这样你不用猜就知道该修什么。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A loop with assert stops at the first failure and says little. To see every failing case at once, collect them in a list instead: if double is wrong for negative numbers, the list holds exactly the cases that broke, such as [(-2, -4)]. Then you know what to fix without guessing. The code box below shows it: it starts with an empty list, adds the pair when the result is wrong, and prints the list.</p>
+<p class="zh" style="margin:0 0 8px">带 assert 的循环会在第一个失败处停下，信息也不多。想一次看到所有失败的用例，就把它们收集进一个列表：如果 double 对负数算错了，列表里恰好装着出问题的用例，比如 [(-2, -4)]。这样你不用猜就知道该修什么。下面的代码框就是这样做的：先建一个空列表，结果不对时把这一对加进去，最后打印这个列表。</p></div>
+<div class="codebox" data-file="failures.py" data-lang="python">def double(n):
+    return n + n if n > 0 else n
+
+cases = [(0, 0), (3, 6), (-2, -4)]
+failures = []
+for given, expected in cases:
+    if double(given) != expected:
+        failures.append((given, expected))
+print(failures)</div>
 <div class="try" id="p2"></div>
 <h2><span class="en">Step 3 · Every bug becomes a case</span><span class="zh">第 3 步 · 每个 bug 都变成一组用例</span></h2>
 <div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">When you find a bug, first add the failing input as a new row, watch the test fail, then fix the code. The row stays forever, so the same bug cannot come back unnoticed. Start with the usual edge cases too: zero, a negative number and an empty value.</p>
@@ -37,4 +46,4 @@ print("all passed")</div>
 </main></div>
 <script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know how to write an assert and a test function (see “Edge cases”).","zh":"知道怎样写 assert 和测试函数（见“边界情况”）。"},"goals":{"en":["One test, many cases","Find which case failed","Every bug becomes a case"],"zh":["一个测试，多组用例","找出哪组用例失败了","每个 bug 都变成一组用例"]},"prev":["03-edge-cases.html"]}}</script>
 <script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=b90378fb"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
-<script src="js/07-tables-of-cases.js?v=f8e96808"></script></body></html>
+<script src="js/07-tables-of-cases.js?v=f139756a"></script></body></html>
