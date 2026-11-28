@@ -7,16 +7,16 @@
 <div class="hero"><span class="tag"><span class="en">Combining and automating · Lesson 4</span><span class="zh">组合与自动化 · 第 4 课</span></span><h1><span class="en">Archives</span><span class="zh">打包与解包</span></h1><p class="meta"><span class="en">Pack folders into one compressed file with tar, list what is inside, and unpack into a folder you choose · ~9 min · reading and practice</span><span class="zh">用 tar 把文件夹打包成一个压缩文件，列出里面的内容，并解到你选的文件夹 · 约 9 分钟 · 阅读加练习</span></p></div>
 
 <h2><span class="en">Step 1 · Pack many files into one</span><span class="zh">第 1 步 · 把许多文件打包成一个</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">To send or back up a folder as one file, pack it with tar: tar -czf notes.tgz notes. The letters mean create (c), compress with gzip (z) and file (f); the archive name must come right after f, then what to pack. The original folder stays untouched.</p>
-<p class="zh" style="margin:0 0 8px">要把一个文件夹作为单个文件发送或备份，用 tar 打包：tar -czf notes.tgz notes。字母的意思是创建（c）、用 gzip 压缩（z）和文件（f）；归档文件名必须紧跟在 f 后面，然后才是要打包的内容。原来的文件夹不受影响。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">An archive is one file that holds many files and folders. To send or back up a folder as one file, pack it with tar: tar -czf notes.tgz notes. The letters mean create (c), compress with gzip (z) and file (f); the archive name must come right after f, then what to pack. The original folder stays untouched.</p>
+<p class="zh" style="margin:0 0 8px">归档是一个装着许多文件和文件夹的单个文件。要把一个文件夹作为单个文件发送或备份，用 tar 打包：tar -czf notes.tgz notes。字母的意思是创建（c）、用 gzip 压缩（z）和文件（f）；归档文件名必须紧跟在 f 后面，然后才是要打包的内容。原来的文件夹不受影响。</p></div>
 <div class="try" id="p1"></div>
 <h2><span class="en">Step 2 · Unpack into a folder you choose</span><span class="zh">第 2 步 · 解包到你选的文件夹</span></h2>
 <div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">tar -xzf notes.tgz extracts (x) into the current folder. Add -C out to extract into the folder out instead, which must already exist. The archive remembers folder names, so extracting notes.tgz creates a notes folder inside out.</p>
 <p class="zh" style="margin:0 0 8px">tar -xzf notes.tgz 把内容解开（x）到当前文件夹。加上 -C out 就解到文件夹 out 里，这个文件夹必须已经存在。归档会记住文件夹名，所以解开 notes.tgz 会在 out 里创建一个 notes 文件夹。</p></div>
 <div class="try" id="p2"></div>
 <h2><span class="en">Step 3 · Look inside before you unpack</span><span class="zh">第 3 步 · 解包之前先看一看</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">tar -tzf notes.tgz lists (t) what is inside without extracting anything, one path per line, so a pipe to wc -l counts them. Folders count as entries too. List an archive you did not make first: extracting into a folder that already has files of the same names overwrites them.</p>
-<p class="zh" style="margin:0 0 8px">tar -tzf notes.tgz 列出（t）里面有什么，但不解开任何东西，每个路径一行，所以接上管道用 wc -l 就能数。文件夹也算一个条目。别人给的归档要先列出来看：解到已有同名文件的文件夹里，会把它们覆盖掉。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">tar -tzf notes.tgz lists (t) what is inside without extracting anything, one path per line, so a pipe to wc -l (a counting tool; -l counts lines) counts them. Folders count as entries too. Keep the original folder until you have checked that the archive opens. List an archive you did not make first: extracting into a folder that already has files of the same names overwrites them.</p>
+<p class="zh" style="margin:0 0 8px">tar -tzf notes.tgz 列出（t）里面有什么，但不解开任何东西，每个路径一行，所以接上管道用 wc -l（计数工具，-l 数行数）就能数。文件夹也算一个条目。在确认归档能打开之前，保留原文件夹。别人给的归档要先列出来看：解到已有同名文件的文件夹里，会把它们覆盖掉。</p></div>
 <div class="try" id="p3"></div>
 <p class="en">Sort these habits as good or weak: tap a habit, then tap its group.</p>
 <p class="zh">把这些习惯分为好或弱：先点一个习惯，再点它所属的组。</p><div class="sc" id="g1"></div>
@@ -30,4 +30,4 @@
 </main></div>
 <script type="application/json" id="lesson-data">{"p":{"tools":{"en":"A terminal (macOS or Linux; on Windows use WSL)","zh":"一个终端（macOS 或 Linux；Windows 用 WSL）"},"know":{"en":"Know pipes and how to move around folders (see “Pipes and redirects”).","zh":"知道管道，并会在文件夹间移动（见“管道与重定向”）。"},"goals":{"en":["Pack many files into one","Unpack into a folder you choose","Look inside before you unpack"],"zh":["把许多文件打包成一个","解包到你选的文件夹","解包之前先看一看"]},"prev":["04-pipes-and-redirects.html"]}}</script>
 <script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=9d74905d"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
-<script src="js/08-archives.js?v=22189f6e"></script></body></html>
+<script src="js/08-archives.js?v=8ff47b8c"></script></body></html>
