@@ -20,8 +20,8 @@ print(pp.normpath(full))</div>
 <p class="zh" style="margin:0 0 8px">以斜杠开头的名字是绝对路径，把它和基础文件夹拼起来时，基础文件夹会被丢掉。所以把 “/etc/passwd” 拼到 /app/uploads 上，结果就是 /etc/passwd。拼出来的路径在你检查它真正指向哪里之前，不要相信。</p></div>
 <div class="try" id="p2"></div>
 <h2><span class="en">Step 3 · Resolve, then check</span><span class="zh">第 3 步 · 先化简，再检查</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">The safe habit is to resolve the final path first (normpath removes the dots) and then check that it still starts with the base folder. Reject the request if it does not. Even better, ignore the folders in the name and keep only its last part, or give each upload a name you made yourself.</p>
-<p class="zh" style="margin:0 0 8px">安全的做法是先把最终路径化简（normpath 会去掉那些点），再检查它是否仍以基础文件夹开头；不是就拒绝请求。更好的办法是忽略名字里的文件夹，只保留最后一段，或者给每个上传文件起一个你自己生成的名字。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">The safe habit is to resolve the final path first (normpath removes the dots) and then check that it still starts with the base folder. Reject the request if it does not. Even better, ignore the folders in the name and keep only its last part, or give each upload a name you made yourself. One limit: normpath only tidies text, so a shortcut (symlink) inside the folder could still lead out; to follow shortcuts, use a function that looks at the disk, such as realpath.</p>
+<p class="zh" style="margin:0 0 8px">安全的做法是先把最终路径化简（normpath 会去掉那些点），再检查它是否仍以基础文件夹开头；不是就拒绝请求。更好的办法是忽略名字里的文件夹，只保留最后一段，或者给每个上传文件起一个你自己生成的名字。有一点要注意：normpath 只整理文字，所以文件夹里的快捷方式（符号链接）仍可能通向外面；要跟随快捷方式，请用会查看磁盘的函数，比如 realpath。</p></div>
 <div class="codebox" data-file="safe.py" data-lang="python">import posixpath as pp
 
 base = "/app/uploads"
