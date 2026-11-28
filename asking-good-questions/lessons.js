@@ -7,5 +7,6 @@ window.TRACK={id:'asking-good-questions',title:{en:'Asking good questions',zh:'�
  {n:2,level:2,title:{en:"Asking and following up",zh:"提问与追问"},items:[
   {k:'f',file:'04-open-and-closed-questions.html',title:{en:"Open and closed questions",zh:"开放式与封闭式问题"}},
   {k:'c',file:'05-ask-without-fear.html',title:{en:"Ask without fear",zh:"放下顾虑去问"}},
-  {k:'c',file:'06-follow-up-and-learn.html',title:{en:"Follow up and learn",zh:"追问并学到东西"}}]}
+  {k:'c',file:'06-follow-up-and-learn.html',title:{en:"Follow up and learn",zh:"追问并学到东西"}},
+  {k:'c',file:'07-ask-for-an-example.html',title:{en:"Ask for an example",zh:"请对方给例子"}}]}
 ]};
