@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Files and formats | TX Learns</title>
+<meta name="description" content="Understand files as bytes with a format: characters that take more than one byte, formats and compression"><meta property="og:title" content="Files and formats | TX Learns"><meta property="og:description" content="Understand files as bytes with a format: characters that take more than one byte, formats and compression"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/computer-basics/07-files-and-formats.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/computer-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/computer-basics/07-files-and-formats.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/computer-basics/07-files-and-formats.html","url":"https://tx-learns.vercel.app/computer-basics/07-files-and-formats.html","name":"Files and formats","alternateName":"文件与格式","description":"Understand files as bytes with a format: characters that take more than one byte, formats and compression","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Beginner","teaches":"Data and storage","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"How computers work","url":"https://tx-learns.vercel.app/computer-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"How computers work","item":"https://tx-learns.vercel.app/computer-basics/index.html"},{"@type":"ListItem","position":3,"name":"Files and formats","item":"https://tx-learns.vercel.app/computer-basics/07-files-and-formats.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Data and storage · Lesson 4</span><span class="zh">数据与存储 · 第 4 课</span></span><h1><span class="en">Files and formats</span><span class="zh">文件与格式</span></h1><p class="meta"><span class="en">Understand files as bytes with a format: characters that take more than one byte, formats and compression · ~9 min · reading and practice</span><span class="zh">把文件理解成带格式的字节：占多个字节的字符、格式和压缩 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · A file is a name and bytes</span><span class="zh">第 1 步 · 文件就是一个名字加一串字节</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A file is a name plus a run of bytes. The ending of the name, such as .txt or .jpg, only hints at how to read those bytes: the bytes themselves are just numbers. Text files hold the numbers for characters. Most characters take one byte, but some take more. In the code box, the word has 5 characters, yet the letter with an accent needs 2 bytes, so the word needs 6.</p>
+<p class="zh" style="margin:0 0 8px">文件就是一个名字加一串字节。名字的结尾，比如 .txt 或 .jpg，只是提示该怎么读这些字节：字节本身只是数字。文本文件里放的是字符对应的编号。大多数字符占一个字节，但有些要占更多。在代码框里，这个词有 5 个字符，但带重音的那个字母要 2 个字节，所以整个词要 6 个字节。</p></div>
+<div class="codebox" data-file="chars.py" data-lang="python">s = "héllo"
+print(len(s), len(s.encode()))</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · Formats are agreed layouts</span><span class="zh">第 2 步 · 格式是大家约定好的排列方式</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A format is an agreement about what each byte means. A photo format says where the pixels start; a text format says each byte, or group of bytes, is a character. A program that does not know the format shows nonsense. A plain English letter takes 1 byte, so the code box prints 2 for the two letters and 2 for the accented one.</p>
+<p class="zh" style="margin:0 0 8px">格式是大家对每个字节含义的约定。照片格式规定像素从哪里开始，文本格式规定每个字节或每组字节是一个字符。不认识格式的程序只会显示一堆乱码。一个普通的英文字母占 1 个字节，所以代码框里两个字母打印 2，带重音的那个字母也打印 2。</p></div>
+<div class="codebox" data-file="formats.py" data-lang="python">print(len("ab".encode()), len("é".encode()))</div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · Compression makes files smaller</span><span class="zh">第 3 步 · 压缩让文件变小</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Compression stores the same data in fewer bytes by describing repeats. A thousand letters a in a row can be stored as just a short note saying a repeated 1,000 times. Data with no pattern, such as random noise, shrinks little or not at all. The code box compresses a thousand repeated bytes and checks that the result is shorter.</p>
+<p class="zh" style="margin:0 0 8px">压缩是用更少的字节存下同样的数据，办法是把重复的部分描述出来。连着一千个字母 a，可以只存一句简短的话：a 重复 1,000 次。没有规律的数据，比如随机噪声，几乎压不小。代码框把一千个重复的字节压缩，再检查结果是不是更短。</p></div>
+<div class="codebox" data-file="squeeze.py" data-lang="python">import zlib
+data = b"a" * 1000
+print(len(zlib.compress(data)) < len(data))</div>
+<div class="try" id="p3"></div>
+<h2><span class="en">Sort the files</span><span class="zh">给这些文件分类</span></h2>
+<p class="en">Sort each item into its group: tap an item, then tap its group.</p>
+<p class="zh">把每一项分到它所属的组：先点一项，再点它的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Run the first code box with the word "hello" and see that every letter takes 1 byte.</span><span class="zh"><b>动手做：</b>把第一个代码框里的词换成 "hello" 再运行，看看每个字母都只占 1 个字节。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Change b"a" * 1000 in the third code box to a mix of different letters and see whether the result is still shorter.</span><span class="zh"><b>核对：</b>把第三个代码框里的 b"a" * 1000 换成一堆不同的字母，看看结果还是不是更短。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• A file is a name and bytes; the ending only hints at the format.<br>• A format says what each byte means.<br>• Compression describes repeats to use fewer bytes.</p><p class="zh" style="margin:0">• 文件是一个名字加一串字节，名字的结尾只是提示格式。<br>• 格式规定每个字节是什么意思。<br>• 压缩是通过描述重复来少用字节。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>How computers work</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know that text is stored as numbers (see “Text, images and sound”).","zh":"知道文字是以编号存放的（见“文字、图像与声音”）。"},"goals":{"en":["A file is a name and bytes","Formats are agreed layouts","Compression makes files smaller"],"zh":["文件就是一个名字加一串字节","格式是大家约定好的排列方式","压缩让文件变小"]},"prev":["03-text-images-and-sound.html"]}}</script>
+<script src="../tracks.js?v=13af546b"></script><script src="lessons.js?v=623677f5"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/07-files-and-formats.js?v=bdf180e2"></script></body></html>
