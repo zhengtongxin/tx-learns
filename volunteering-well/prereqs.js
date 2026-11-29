@@ -1,0 +1,9 @@
+/* Before-you-start data for each lesson. Shape in assets/site.js. */
+window.PREREQ={
+'01-pick-a-cause-and-role.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A cause you care about helps.", "zh": "基础要求：无。有一件你在乎的事更好。"}, "goals": {"en": ["Pick a cause you care about", "Match your skills to a need", "Ask what they need"], "zh": ["选一件你在乎的事", "让你的本事对上对方的需要", "问清楚他们需要什么"]}},
+'02-agree-what-you-can-give.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A cause you care about helps.", "zh": "基础要求：无。有一件你在乎的事更好。"}, "goals": {"en": ["Be honest about your time", "Say what you will not do", "Start small and add"], "zh": ["如实说出你的时间", "说清你不做什么", "从小处开始再加"]}},
+'03-your-first-shift.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A cause you care about helps.", "zh": "基础要求：无。有一件你在乎的事更好。"}, "goals": {"en": ["Arrive early", "Ask before you act", "Think back afterwards"], "zh": ["早点到", "行动前先问", "事后想一想"]}},
+'04-be-reliable.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A cause you care about helps.", "zh": "基础要求：无。有一件你在乎的事更好。"}, "goals": {"en": ["Show up when you said", "Give early notice", "Do small jobs well"], "zh": ["说到做到", "早点说", "把小事做好"]}},
+'05-work-with-others.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A cause you care about helps.", "zh": "基础要求：无。有一件你在乎的事更好。"}, "goals": {"en": ["Follow the lead", "Share the load", "Raise ideas kindly"], "zh": ["听从安排", "分担工作", "善意地提想法"]}},
+'06-know-when-to-step-back.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A cause you care about helps.", "zh": "基础要求：无。有一件你在乎的事更好。"}, "goals": {"en": ["Notice when you give too much", "Leave kindly", "Hand over what you know"], "zh": ["发现自己付出太多", "好好告别", "交接你知道的"]}},
+};
