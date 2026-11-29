@@ -8,5 +8,6 @@ window.TRACK={id:'working-with-people',title:{en:'Working with people',zh:'与�
  {n:2,level:2,title:{en:"People and feedback",zh:"人与反馈"},items:[
   {k:'f',file:'04-giving-feedback.html',title:{en:"Giving feedback",zh:"给出反馈"}},
   {k:'c',file:'05-receiving-feedback.html',title:{en:"Receiving feedback",zh:"接受反馈"}},
-  {k:'c',file:'06-handling-disagreement.html',title:{en:"Handling disagreement",zh:"处理分歧"}}]}
+  {k:'c',file:'06-handling-disagreement.html',title:{en:"Handling disagreement",zh:"处理分歧"}},
+  {k:'c',file:'08-giving-credit.html',title:{en:"Giving credit",zh:"给出功劳"}}]}
 ]};
