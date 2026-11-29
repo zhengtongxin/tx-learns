@@ -265,5 +265,23 @@ try {
     if (seen[h]) bad('assets/og/' + f, `identical to assets/og/${seen[h]}, so shared links would show the wrong track name`); else seen[h] = f;
   }
 } catch (e) { bad('assets/og', 'cannot read: ' + e.message); }
+// A track's description is its own: two tracks (or two track index pages) sharing the same text means one was copied from another.
+try {
+  const seenDesc = {}, seenSub = {};
+  for (const t of TRACKS) {
+    for (const lang of ['en', 'zh']) {
+      const d = t.desc && t.desc[lang];
+      if (d) { const k = lang + ':' + d; if (seenDesc[k]) bad('tracks.js', `${t.id} has the same ${lang} description as ${seenDesc[k]}`); else seenDesc[k] = t.id; }
+    }
+    if (!existsSync(new URL(t.href, root))) continue;
+    const html = readFileSync(new URL(t.href, root), 'utf8');
+    for (const lang of ['en', 'zh']) {
+      const m = html.match(new RegExp('<p class="sub">.*?<span class="' + lang + '">([^<]*)</span>'));
+      if (!m || !m[1]) continue;
+      const k = lang + ':' + m[1];
+      if (seenSub[k]) bad(t.href, `its ${lang} subtitle is the same as ${seenSub[k]}'s (copied from another track?)`); else seenSub[k] = t.href;
+    }
+  }
+} catch (e) { bad('tracks.js', 'cannot compare track descriptions: ' + e.message); }
 if (problems.length) { console.log(`✗ Page check failed (${problems.length}):\n` + problems.map(x => '  - ' + x).join('\n')); process.exit(1); }
 console.log(`✓ Page check passed: ${pages.length} pages have lang, title, description, link previews, favicon, alt text, heading order, EN/中文 twins and an updated date on each lesson; sitemap, lesson list and start links match lessons.js.`);
