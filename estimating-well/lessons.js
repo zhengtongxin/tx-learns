@@ -8,5 +8,6 @@ window.TRACK={id:'estimating-well',title:{en:'Estimating well',zh:'会估算'},t
  {n:2,level:2,title:{en:"Living with it",zh:"带着估算做事"},items:[
   {k:'f',file:'04-add-a-buffer.html',title:{en:"Add a buffer",zh:"加上缓冲"}},
   {k:'c',file:'05-update-as-you-learn.html',title:{en:"Update as you learn",zh:"边做边更新"}},
-  {k:'c',file:'06-explain-the-uncertainty.html',title:{en:"Explain the uncertainty",zh:"把不确定性讲清楚"}}]}
+  {k:'c',file:'06-explain-the-uncertainty.html',title:{en:"Explain the uncertainty",zh:"把不确定性讲清楚"}},
+  {k:'c',file:'08-review-after-you-finish.html',title:{en:"Review after you finish",zh:"做完后回顾"}}]}
 ]};
