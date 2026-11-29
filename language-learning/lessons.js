@@ -8,5 +8,6 @@ window.TRACK={id:'language-learning',title:{en:'Learning a language',zh:'学外�
   {k:'f',file:'04-speaking-early.html',title:{en:"Speaking early",zh:"尽早开口"}},
   {k:'c',file:'05-reading-and-writing.html',title:{en:"Reading and writing",zh:"阅读与写作"}},
   {k:'c',file:'06-staying-consistent.html',title:{en:"Staying consistent",zh:"坚持下去"}},
-  {k:'c',file:'07-learning-from-corrections.html',title:{en:"Learning from corrections",zh:"从纠正中学习"}}]}
+  {k:'c',file:'07-learning-from-corrections.html',title:{en:"Learning from corrections",zh:"从纠正中学习"}},
+  {k:'c',file:'08-learning-from-media.html',title:{en:"Learning from media",zh:"借助影音学习"}}]}
 ]};
