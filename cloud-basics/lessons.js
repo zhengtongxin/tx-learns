@@ -8,5 +8,6 @@ window.TRACK={id:'cloud-basics',title:{en:'Cloud basics',zh:'云基础'},topics:
   {k:'f',file:'04-deploying.html',title:{en:"Deploying",zh:"部署"}},
   {k:'c',file:'05-logs-and-monitoring.html',title:{en:"Logs and monitoring",zh:"日志与监控"}},
   {k:'c',file:'06-cost-and-scale.html',title:{en:"Cost and scale",zh:"成本与扩展"}},
-  {k:'c',file:'07-backups-and-recovery.html',title:{en:"Backups and recovery",zh:"备份与恢复"}}]}
+  {k:'c',file:'07-backups-and-recovery.html',title:{en:"Backups and recovery",zh:"备份与恢复"}},
+  {k:'c',file:'08-availability.html',title:{en:"Availability",zh:"可用性"}}]}
 ]};
