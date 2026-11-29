@@ -1,0 +1,9 @@
+/* Before-you-start data for each lesson. Shape in assets/site.js. */
+window.PREREQ={
+'01-pick-one-small-project.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A small project idea helps.", "zh": "基础要求：无。有一个小项目的想法更好。"}, "goals": {"en": ["Choose one", "Make it small enough", "Start where you can begin now"], "zh": ["只选一个", "小到做得完", "从现在就能动手的开始"]}},
+'02-say-what-done-means.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A small project idea helps.", "zh": "基础要求：无。有一个小项目的想法更好。"}, "goals": {"en": ["Write a done list", "Cut what is not needed", "Set a finish date"], "zh": ["写一份完成清单", "砍掉不必要的", "定一个完成日期"]}},
+'03-take-the-first-step.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A small project idea helps.", "zh": "基础要求：无。有一个小项目的想法更好。"}, "goals": {"en": ["Make the first step tiny", "Set a regular time", "Prepare your space"], "zh": ["第一步做得很小", "定一个固定时间", "提前准备好环境"]}},
+'04-work-in-short-sessions.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A small project idea helps.", "zh": "基础要求：无。有一个小项目的想法更好。"}, "goals": {"en": ["Use short rounds", "Leave a note for next time", "See your progress"], "zh": ["用短时段", "给下次留一张便条", "看见你的进展"]}},
+'05-get-unstuck.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A small project idea helps.", "zh": "基础要求：无。有一个小项目的想法更好。"}, "goals": {"en": ["Notice you are stuck", "Shrink the task", "Ask for help in time"], "zh": ["发现自己卡住了", "把任务变小", "及时求助"]}},
+'06-finish-and-share.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A small project idea helps.", "zh": "基础要求：无。有一个小项目的想法更好。"}, "goals": {"en": ["Finish at good enough", "Share with one person", "Look back"], "zh": ["做到够好就收尾", "分享给一个人", "回头看看"]}},
+};
