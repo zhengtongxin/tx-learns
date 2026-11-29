@@ -1,0 +1,9 @@
+/* Before-you-start data for each lesson. Shape in assets/site.js. */
+window.PREREQ={
+'01-a-place-for-everything.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A room to tidy helps.", "zh": "无需基础。有一个要整理的房间更好。"}, "goals": {"en": ["Give each thing a home", "Keep homes near use", "Limit what a place holds"], "zh": ["给每样东西一个家", "把家放在用的地方附近", "限制每个位置放多少"]}},
+'02-a-short-daily-reset.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A room to tidy helps.", "zh": "无需基础。有一个要整理的房间更好。"}, "goals": {"en": ["A few minutes at a set time", "Keep the list short", "Stop when time is up"], "zh": ["固定时间花几分钟", "清单要短", "时间到就停"]}},
+'03-a-weekly-clean.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A room to tidy helps.", "zh": "无需基础。有一个要整理的房间更好。"}, "goals": {"en": ["Split by room", "Do the worst job first", "Break it up if it runs long"], "zh": ["按房间拆开", "最讨厌的先做", "太长就分开"]}},
+'04-share-the-work.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A room to tidy helps.", "zh": "无需基础。有一个要整理的房间更好。"}, "goals": {"en": ["List the jobs", "Share time, not only count", "Agree and rotate"], "zh": ["把家务列出来", "按时间分，而不只是件数", "商量好并轮换"]}},
+'05-deal-with-clutter.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A room to tidy helps.", "zh": "无需基础。有一个要整理的房间更好。"}, "goals": {"en": ["Start with one drawer", "One in, one out", "A box for maybe"], "zh": ["从一个抽屉开始", "进一件，出一件", "给“也许要”一个箱子"]}},
+'06-review-and-adjust.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A room to tidy helps.", "zh": "无需基础。有一个要整理的房间更好。"}, "goals": {"en": ["Check what slips", "Make the slip easier", "Keep what works"], "zh": ["看看哪里松了", "让容易漏的更容易做", "保留有效的"]}},
+};
