@@ -8,5 +8,6 @@ window.TRACK={id:'checking-claims',title:{en:'Checking claims',zh:'辨别信息'
  {n:2,level:2,title:{en:"Numbers and causes",zh:"数字与因果"},items:[
   {k:'f',file:'04-correlation-and-cause.html',title:{en:"Correlation and cause",zh:"相关与因果"}},
   {k:'c',file:'05-numbers-that-mislead.html',title:{en:"Numbers that mislead",zh:"会误导的数字"}},
-  {k:'c',file:'06-checking-ai-answers.html',title:{en:"Checking AI answers",zh:"核对 AI 的回答"}}]}
+  {k:'c',file:'06-checking-ai-answers.html',title:{en:"Checking AI answers",zh:"核对 AI 的回答"}},
+  {k:'c',file:'08-who-was-asked.html',title:{en:"Who was asked",zh:"被问的是谁"}}]}
 ]};
