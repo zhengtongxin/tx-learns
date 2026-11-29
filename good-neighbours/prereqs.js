@@ -1,0 +1,9 @@
+/* Before-you-start data for each lesson. Shape in assets/site.js. */
+window.PREREQ={
+'01-say-hello.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A place where you live near others helps.", "zh": "无需基础。住在别人附近会更有感觉。"}, "goals": {"en": ["Start with a hello", "Small and regular", "Swap contact details only if both want to"], "zh": ["先打个招呼", "小而常规", "只有双方愿意才交换联系方式"]}},
+'02-know-the-shared-rules.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A place where you live near others helps.", "zh": "无需基础。住在别人附近会更有感觉。"}, "goals": {"en": ["Find the house rules", "Share the space fairly", "Ask when unsure"], "zh": ["找到楼里或小区的规则", "公平地共用空间", "不确定就问"]}},
+'03-noise-and-courtesy.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A place where you live near others helps.", "zh": "无需基础。住在别人附近会更有感觉。"}, "goals": {"en": ["Know the quiet hours", "Warn about one-off noise", "Pick the quietest way"], "zh": ["知道安静时段", "偶尔的噪音要提前说", "挑最安静的方式"]}},
+'04-borrowing-and-helping.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A place where you live near others helps.", "zh": "无需基础。住在别人附近会更有感觉。"}, "goals": {"en": ["Ask and say how long", "Return it better", "Help in small ways"], "zh": ["开口并说好多久", "还的时候更好", "做些小帮忙"]}},
+'05-raise-a-problem.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A place where you live near others helps.", "zh": "无需基础。住在别人附近会更有感觉。"}, "goals": {"en": ["Check the facts first", "Talk first, kindly", "Describe, do not blame"], "zh": ["先确认事实", "先当面好好说", "描述，不要指责"]}},
+'06-settle-it-together.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A place where you live near others helps.", "zh": "无需基础。住在别人附近会更有感觉。"}, "goals": {"en": ["Listen to their side", "Agree one small change", "Check back"], "zh": ["听听他们的说法", "商定一个小改变", "过一阵再确认"]}},
+};
