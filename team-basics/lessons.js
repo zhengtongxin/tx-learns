@@ -7,5 +7,7 @@ window.TRACK={id:'team-basics',title:{en:'Project team basics',zh:'项目团队�
  {n:2,level:1,title:{en:"Leading the team",zh:"带领团队"},items:[
   {k:'f',file:'04-team-size-and-talk.html',title:{en:"Team size and talk",zh:"团队规模与沟通"}},
   {k:'c',file:'05-delegating.html',title:{en:"Delegating",zh:"授权委派"}},
-  {k:'c',file:'06-a-sustainable-pace.html',title:{en:"A sustainable pace",zh:"可持续的节奏"}}]}
+  {k:'c',file:'06-a-sustainable-pace.html',title:{en:"A sustainable pace",zh:"可持续的节奏"}},
+  {k:'c',file:'07-team-goals.html',title:{en:"Team goals",zh:"团队目标"}},
+  {k:'c',file:'08-team-reviews.html',title:{en:"Team reviews",zh:"团队回顾"}}]}
 ]};
