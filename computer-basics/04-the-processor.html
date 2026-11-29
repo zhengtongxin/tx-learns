@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The processor | TX Learns</title>
+<meta name="description" content="Understand what the processor does: simple steps at great speed, several cores at once, and loops"><meta property="og:title" content="The processor | TX Learns"><meta property="og:description" content="Understand what the processor does: simple steps at great speed, several cores at once, and loops"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/computer-basics/04-the-processor.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/computer-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/computer-basics/04-the-processor.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/computer-basics/04-the-processor.html","url":"https://tx-learns.vercel.app/computer-basics/04-the-processor.html","name":"The processor","alternateName":"处理器","description":"Understand what the processor does: simple steps at great speed, several cores at once, and loops","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Beginner","teaches":"Running programs","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"How computers work","url":"https://tx-learns.vercel.app/computer-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"How computers work","item":"https://tx-learns.vercel.app/computer-basics/index.html"},{"@type":"ListItem","position":3,"name":"The processor","item":"https://tx-learns.vercel.app/computer-basics/04-the-processor.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Running programs · Lesson 1</span><span class="zh">运行程序 · 第 1 课</span></span><h1><span class="en">The processor</span><span class="zh">处理器</span></h1><p class="meta"><span class="en">Understand what the processor does: simple steps at great speed, several cores at once, and loops · ~9 min · reading and practice</span><span class="zh">理解处理器做什么：以极快的速度执行简单步骤、几个核心同时工作，以及循环 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · It does simple steps, very fast</span><span class="zh">第 1 步 · 它做简单的步骤，但快得惊人</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">The processor (CPU) carries out a program one tiny instruction at a time: fetch it, work out what it means, do it. Each step is simple, such as adding two numbers. What makes it powerful is speed. A clock ticks the steps along, and 2 GHz means 2,000,000,000 ticks a second. In half a second that is 2,000,000,000 ÷ 2 = 1,000,000,000 ticks.</p>
+<p class="zh" style="margin:0 0 8px">处理器（CPU）一次执行程序里的一条小指令：取出来，弄清它的意思，再去做。每一步都很简单，比如把两个数相加。它的威力来自速度。时钟推动着步骤前进，2 GHz 表示每秒 2,000,000,000 次滴答。半秒就是 2,000,000,000 ÷ 2 = 1,000,000,000 次。</p></div>
+<div class="codebox" data-file="clock.py" data-lang="python">print(2_000_000_000 // 2)</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · Cores work side by side</span><span class="zh">第 2 步 · 核心并肩工作</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A core is one processor unit, and most computers have several. Cores run separate tasks at the same time. If each task takes 2 seconds, one core doing 8 tasks needs 8 × 2 = 16 seconds. Four cores share them, 8 ÷ 4 = 2 tasks each, so it takes 2 × 2 = 4 seconds. The code box works out the second case.</p>
+<p class="zh" style="margin:0 0 8px">核心是处理器的一个单元，大多数电脑有好几个。各个核心同时运行各自的任务。假设每个任务要 2 秒，一个核心做 8 个任务需要 8 × 2 = 16 秒。四个核心来分担，每个 8 ÷ 4 = 2 个任务，所以只要 2 × 2 = 4 秒。代码框算的是第二种情况。</p></div>
+<div class="codebox" data-file="cores.py" data-lang="python">tasks = 8
+cores = 4
+print(tasks // cores * 2)</div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · A program is a list of instructions</span><span class="zh">第 3 步 · 程序就是一串指令</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A program is a list of instructions, and a loop makes the processor repeat some of them. In the code box, each pass through the loop adds the next number to total: 1, then 2, then 3, then 4. The processor never sees the whole idea at once. It just follows the steps in order, billions of times a second.</p>
+<p class="zh" style="margin:0 0 8px">程序就是一串指令，循环则让处理器把其中一部分重复执行。在代码框里，每过一遍循环，就把下一个数加到 total 上：先 1，再 2，再 3，再 4。处理器从来不会一下子看到整个想法，它只是按顺序执行步骤，每秒几十亿次。</p></div>
+<div class="codebox" data-file="loop.py" data-lang="python">total = 0
+for i in range(1, 5):
+    total += i
+print(total)</div>
+<div class="try" id="p3"></div>
+<h2><span class="en">Sort the ideas</span><span class="zh">给这些想法分类</span></h2>
+<p class="en">Sort each item into its group: tap an item, then tap its group.</p>
+<p class="zh">把每一项分到它所属的组：先点一项，再点它的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Run the third code box, then change range(1, 5) to range(1, 6) and predict the total first.</span><span class="zh"><b>动手做：</b>运行第三个代码框，然后把 range(1, 5) 改成 range(1, 6)，先预测总数。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Check that you can explain why four cores are not four times faster for every job, only for jobs that can be split.</span><span class="zh"><b>核对：</b>核对一下：你能解释为什么四个核心并不是对每项工作都快四倍，只有能拆开的工作才行。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• The processor runs simple instructions, one at a time, very fast.<br>• Cores run separate tasks at the same time.<br>• A loop repeats instructions, and a program is a list of them.</p><p class="zh" style="margin:0">• 处理器一次执行一条简单指令，而且非常快。<br>• 核心可以同时运行各自的任务。<br>• 循环会重复一些指令，程序就是一串指令。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>How computers work</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know the difference between memory and storage (see “Memory and storage”).","zh":"分清内存和存储（见“内存与存储”）。"},"goals":{"en":["It does simple steps, very fast","Cores work side by side","A program is a list of instructions"],"zh":["它做简单的步骤，但快得惊人","核心并肩工作","程序就是一串指令"]}}}</script>
+<script src="../tracks.js?v=13af546b"></script><script src="lessons.js?v=37f16a3f"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/04-the-processor.js?v=6c56071b"></script></body></html>
