@@ -3,7 +3,7 @@
    lessons = {track, files}: this site's lessons on that domain, offered on the strength map when the domain is weak (scripts/check-counts.mjs checks they are published).
    To add an exam: push another entry with its own versions. */
 window.COACH_EXAMS=[{
- id:'pmp',name:{en:'PMP',zh:'PMP'},
+ id:'pmp',name:{en:'PMP',zh:'PMP'},url:'https://www.pmi.org/certifications/project-management-pmp',
  versions:[
   {id:'2026',label:{en:'Exam from July 2026',zh:'2026 年 7 月起的考试'},domains:'D26'},
   {id:'2021',label:{en:'Exam before July 2026',zh:'2026 年 7 月前的考试'},domains:'D21'}
