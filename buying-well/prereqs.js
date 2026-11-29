@@ -1,0 +1,9 @@
+/* Before-you-start data for each lesson. Shape in assets/site.js. */
+window.PREREQ={
+'01-know-what-you-need.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A purchase to think about helps.", "zh": "无需基础。有一件想买的东西更好。"}, "goals": {"en": ["Musts and nice-to-haves", "Set a cap", "Check what you already own"], "zh": ["必须项和加分项", "定一个上限", "先看看已有的"]}},
+'02-compare-the-cost.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A purchase to think about helps.", "zh": "无需基础。有一件想买的东西更好。"}, "goals": {"en": ["Price per year", "A higher price can be cheaper per year", "Count extras"], "zh": ["每年的价格", "价格高的每年反而更便宜", "把附加费用算进去"]}},
+'03-read-reviews-wisely.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A purchase to think about helps.", "zh": "无需基础。有一件想买的东西更好。"}, "goals": {"en": ["Look for repeats", "Average, then look inside", "Know the sources"], "zh": ["找重复出现的点", "先看平均，再看细节", "了解评价来源"]}},
+'04-sales-and-impulse.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A purchase to think about helps.", "zh": "无需基础。有一件想买的东西更好。"}, "goals": {"en": ["Work out the real saving", "Spending is not saving", "Wait before you decide"], "zh": ["算清真实优惠", "花钱不是省钱", "等一等再决定"]}},
+'05-returns-and-warranty.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A purchase to think about helps.", "zh": "无需基础。有一件想买的东西更好。"}, "goals": {"en": ["Know the window", "Test early", "Keep the proof"], "zh": ["了解期限", "尽早测试", "留好凭证"]}},
+'06-review-your-buy.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing needed. A purchase to think about helps.", "zh": "无需基础。有一件想买的东西更好。"}, "goals": {"en": ["Count the uses", "Ask what you would change", "Keep a short note"], "zh": ["数一数用了几次", "问问下次想改什么", "留一条简短笔记"]}},
+};
