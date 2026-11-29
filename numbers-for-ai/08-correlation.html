@@ -7,8 +7,8 @@
 <div class="hero"><span class="tag"><span class="en">Everyday statistics · Lesson 5</span><span class="zh">日常统计 · 第 5 课</span></span><h1><span class="en">Correlation</span><span class="zh">相关性</span></h1><p class="meta"><span class="en">Read how closely two lists of numbers move together, and why a pattern is not a cause · ~9 min · reading and practice</span><span class="zh">读懂两组数字多紧密地一起变化，以及为什么规律不等于原因 · 约 9 分钟 · 阅读加练习</span></p></div>
 
 <h2><span class="en">Step 1 · Do two numbers move together?</span><span class="zh">第 1 步 · 两个数字会一起变化吗？</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Correlation is one number between -1 and 1 that says how closely two lists move together. At 1 they rise together in a perfect line, at -1 one rises exactly as the other falls, and near 0 there is no pattern. Python has it in the statistics module (Python 3.10 or newer): correlation(x, y).</p>
-<p class="zh" style="margin:0 0 8px">相关系数是一个介于 -1 和 1 之间的数，说明两组数字多紧密地一起变化。等于 1 时它们沿一条完美的直线一起上升；等于 -1 时一个升、另一个就恰好降；接近 0 说明没有规律。Python 的 statistics 模块里有它（需要 Python 3.10 或更新版本）：correlation(x, y)。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Correlation is one number between -1 and 1 that says how closely two lists move together. At 1 they rise together in a perfect line, at -1 one rises exactly as the other falls, and near 0 there is no pattern. Python has it in the statistics module (a module is a ready-made set of tools, and the import line loads one of them; you need Python 3.10 or newer): correlation(x, y). To try the code, save it as a file such as up.py and run python up.py in a terminal.</p>
+<p class="zh" style="margin:0 0 8px">相关系数是一个介于 -1 和 1 之间的数，说明两组数字多紧密地一起变化。等于 1 时它们沿一条完美的直线一起上升；等于 -1 时一个升、另一个就恰好降；接近 0 说明没有规律。Python 的 statistics 模块里有它（模块就是现成的一套工具，import 那一行把其中一个加载进来；需要 Python 3.10 或更新版本）：correlation(x, y)。想试一试，就把代码存成 up.py 这样的文件，在终端里运行 python up.py。</p></div>
 <div class="codebox" data-file="up.py" data-lang="python">from statistics import correlation
 x = [1, 2, 3, 4, 5]
 y = [2, 4, 6, 8, 10]
@@ -23,9 +23,10 @@ z = [10, 8, 6, 4, 2]
 print(correlation(x, z))</div>
 <div class="try" id="p2"></div>
 <h2><span class="en">Step 3 · A pattern is not a cause</span><span class="zh">第 3 步 · 规律不等于原因</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Real data is messy, so the value usually sits between the extremes: 0.6 is a fair link, not a perfect one. And even a strong link does not show that one list causes the other. Ice cream sales and sunburn both rise in hot weather; a third thing drives both. Ask what else could explain it before you claim a cause.</p>
-<p class="zh" style="margin:0 0 8px">真实的数据很乱，所以这个值通常落在两个极端之间：0.6 表示有一定关联，但不完美。而且即使关联很强，也不能说明一组数字导致了另一组。冰淇淋销量和晒伤都会在天热时上升，是第三个因素同时推动了两者。声称有因果之前，先想想还有什么能解释它。</p></div>
-<div class="codebox" data-file="mess.py" data-lang="python">from statistics import correlation
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Real data is messy, so the value usually sits between the extremes: 0.6 is a fair link, not a perfect one. As a rough guide only, not a law: under 0.3 is weak, 0.3 to 0.7 is moderate and over 0.7 is strong. And even a strong link does not show that one list causes the other. Ice cream sales and sunburn both rise in hot weather; a third thing drives both. Ask what else could explain it before you claim a cause.</p>
+<p class="zh" style="margin:0 0 8px">真实的数据很乱，所以这个值通常落在两个极端之间：0.6 表示有一定关联，但不完美。仅作粗略参考，不是定律：低于 0.3 算弱，0.3 到 0.7 算中等，高于 0.7 算强。而且即使关联很强，也不能说明一组数字导致了另一组。冰淇淋销量和晒伤都会在天热时上升，是第三个因素同时推动了两者。声称有因果之前，先想想还有什么能解释它。</p></div>
+<div class="codebox" data-file="mess.py" data-lang="python"># round(..., 2) keeps 2 decimal places
+from statistics import correlation
 x = [1, 2, 3, 4]
 y = [2, 1, 4, 3]
 print(round(correlation(x, y), 2))</div>
