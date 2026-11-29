@@ -8,5 +8,6 @@ window.TRACK={id:'presenting',title:{en:'Presenting',zh:'表达与演讲'},topic
  {n:2,level:2,title:{en:"Delivering it",zh:"把它讲出来"},items:[
   {k:'f',file:'04-practising-and-timing.html',title:{en:"Practising and timing",zh:"练习与掌握时间"}},
   {k:'c',file:'05-answering-questions.html',title:{en:"Answering questions",zh:"回答提问"}},
-  {k:'c',file:'06-staying-calm.html',title:{en:"Staying calm",zh:"保持从容"}}]}
+  {k:'c',file:'06-staying-calm.html',title:{en:"Staying calm",zh:"保持从容"}},
+  {k:'c',file:'08-technical-problems.html',title:{en:"Technical problems",zh:"应对技术故障"}}]}
 ]};
