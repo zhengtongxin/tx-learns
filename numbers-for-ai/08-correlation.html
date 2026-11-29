@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Correlation | TX Learns</title>
+<meta name="description" content="Read how closely two lists of numbers move together, and why a pattern is not a cause"><meta property="og:title" content="Correlation | TX Learns"><meta property="og:description" content="Read how closely two lists of numbers move together, and why a pattern is not a cause"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/numbers-for-ai/08-correlation.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/numbers-for-ai.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/numbers-for-ai/08-correlation.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/numbers-for-ai/08-correlation.html","url":"https://tx-learns.vercel.app/numbers-for-ai/08-correlation.html","name":"Correlation","alternateName":"相关性","description":"Read how closely two lists of numbers move together, and why a pattern is not a cause","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Beginner","teaches":"Everyday statistics","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Numbers for AI","url":"https://tx-learns.vercel.app/numbers-for-ai/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Numbers for AI","item":"https://tx-learns.vercel.app/numbers-for-ai/index.html"},{"@type":"ListItem","position":3,"name":"Correlation","item":"https://tx-learns.vercel.app/numbers-for-ai/08-correlation.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Everyday statistics · Lesson 5</span><span class="zh">日常统计 · 第 5 课</span></span><h1><span class="en">Correlation</span><span class="zh">相关性</span></h1><p class="meta"><span class="en">Read how closely two lists of numbers move together, and why a pattern is not a cause · ~9 min · reading and practice</span><span class="zh">读懂两组数字多紧密地一起变化，以及为什么规律不等于原因 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · Do two numbers move together?</span><span class="zh">第 1 步 · 两个数字会一起变化吗？</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Correlation is one number between -1 and 1 that says how closely two lists move together. At 1 they rise together in a perfect line, at -1 one rises exactly as the other falls, and near 0 there is no pattern. Python has it in the statistics module (Python 3.10 or newer): correlation(x, y).</p>
+<p class="zh" style="margin:0 0 8px">相关系数是一个介于 -1 和 1 之间的数，说明两组数字多紧密地一起变化。等于 1 时它们沿一条完美的直线一起上升；等于 -1 时一个升、另一个就恰好降；接近 0 说明没有规律。Python 的 statistics 模块里有它（需要 Python 3.10 或更新版本）：correlation(x, y)。</p></div>
+<div class="codebox" data-file="up.py" data-lang="python">from statistics import correlation
+x = [1, 2, 3, 4, 5]
+y = [2, 4, 6, 8, 10]
+print(correlation(x, y))</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · Negative is still a pattern</span><span class="zh">第 2 步 · 负数也是一种规律</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A negative number is not a weak result. It means that as one list goes up the other goes down, such as hours of practice and the number of mistakes. What matters is how far the value is from 0, not its sign.</p>
+<p class="zh" style="margin:0 0 8px">负数并不代表结果弱。它表示一组数字上升时另一组下降，比如练习的小时数和错误的数量。要看的是这个值离 0 有多远，而不是正负号。</p></div>
+<div class="codebox" data-file="down.py" data-lang="python">from statistics import correlation
+x = [1, 2, 3, 4, 5]
+z = [10, 8, 6, 4, 2]
+print(correlation(x, z))</div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · A pattern is not a cause</span><span class="zh">第 3 步 · 规律不等于原因</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Real data is messy, so the value usually sits between the extremes: 0.6 is a fair link, not a perfect one. And even a strong link does not show that one list causes the other. Ice cream sales and sunburn both rise in hot weather; a third thing drives both. Ask what else could explain it before you claim a cause.</p>
+<p class="zh" style="margin:0 0 8px">真实的数据很乱，所以这个值通常落在两个极端之间：0.6 表示有一定关联，但不完美。而且即使关联很强，也不能说明一组数字导致了另一组。冰淇淋销量和晒伤都会在天热时上升，是第三个因素同时推动了两者。声称有因果之前，先想想还有什么能解释它。</p></div>
+<div class="codebox" data-file="mess.py" data-lang="python">from statistics import correlation
+x = [1, 2, 3, 4]
+y = [2, 1, 4, 3]
+print(round(correlation(x, y), 2))</div>
+<div class="try" id="p3"></div>
+<h2><span class="en">Sort the habits</span><span class="zh">给这些做法分类</span></h2>
+<p class="en">Sort these methods as good or weak: tap a method, then tap its group.</p>
+<p class="zh">把这些方法分为好或弱：先点一个方法，再点它所属的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Change y to [5, 4, 3, 2, 1] and predict the sign before you run it.</span><span class="zh"><b>动手做：</b>把 y 改成 [5, 4, 3, 2, 1]，运行前先预测符号。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Name one third thing that could drive both ice cream sales and sunburn.</span><span class="zh"><b>核对：</b>说出一个可能同时推动冰淇淋销量和晒伤的第三个因素。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• Correlation is a number from -1 to 1: how closely two lists move together.<br>• 1 and -1 are perfect lines; near 0 is no pattern.<br>• The size matters, not the sign: -0.9 is strong.<br>• A pattern is not a cause; look for a third thing.</p><p class="zh" style="margin:0">• 相关系数是 -1 到 1 之间的数：两组数字多紧密地一起变化。<br>• 1 和 -1 是完美的直线；接近 0 表示没有规律。<br>• 要看大小而不是正负：-0.9 很强。<br>• 规律不等于原因；要找找有没有第三个因素。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>Numbers for AI</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3.10 or newer","zh":"Python 3.10 或更新版本"},"know":{"en":"Know what an average is (see “Averages and spread”).","zh":"知道平均数是什么（见“平均数与离散程度”）。"},"goals":{"en":["Do two numbers move together?","Negative is still a pattern","A pattern is not a cause"],"zh":["两个数字会一起变化吗？","负数也是一种规律","规律不等于原因"]},"prev":["01-averages-and-spread.html"]}}</script>
+<script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=22ec76bf"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/08-correlation.js?v=97af0e23"></script></body></html>
