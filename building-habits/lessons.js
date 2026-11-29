@@ -8,5 +8,6 @@ window.TRACK={id:'building-habits',title:{en:'Building habits',zh:'养成习惯'
   {k:'f',file:'04-track-your-progress.html',title:{en:"Track your progress",zh:"记录进度"}},
   {k:'c',file:'05-handle-slips.html',title:{en:"Handle slips",zh:"应对中断"}},
   {k:'c',file:'06-shape-your-surroundings.html',title:{en:"Shape your surroundings",zh:"改造环境"}},
-  {k:'c',file:'07-plan-for-busy-days.html',title:{en:"Plan for busy days",zh:"为忙碌的日子做准备"}}]}
+  {k:'c',file:'07-plan-for-busy-days.html',title:{en:"Plan for busy days",zh:"为忙碌的日子做准备"}},
+  {k:'c',file:'08-celebrate-small-wins.html',title:{en:"Celebrate small wins",zh:"庆祝小胜利"}}]}
 ]};
