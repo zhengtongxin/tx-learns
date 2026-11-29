@@ -13,14 +13,15 @@
 print(30 * 24 * 60)</div>
 <div class="try" id="p1"></div>
 <h2><span class="en">Step 2 · How much downtime is allowed</span><span class="zh">第 2 步 · 允许多少停机时间</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Allowed downtime is the total times the part you may lose: total x (1 - availability). At 99.9% a month allows about 43 minutes down. At 99% it allows ten times more, over seven hours. One extra nine is a big step, and it costs more to deliver.</p>
-<p class="zh" style="margin:0 0 8px">允许的停机时间等于总时间乘以你可以损失的那一部分：总时间 x (1 - 可用性)。可用性 99.9% 时，一个月允许停机约 43 分钟；99% 时允许的时间多十倍，超过七个小时。多一个 9 是很大的一步，实现起来也更贵。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Allowed downtime is the total times the part you may lose: total x (1 - availability). Write 99.9% as 0.999 (divide by 100). At 99.9% a month allows about 43 minutes down. At 99% it allows ten times more, over seven hours. One extra nine (99% to 99.9%) cuts the allowed downtime about tenfold, and it costs more to deliver.</p>
+<p class="zh" style="margin:0 0 8px">允许的停机时间等于总时间乘以你可以损失的那一部分：总时间 x (1 - 可用性)。把 99.9% 写成 0.999（除以 100）。可用性 99.9% 时，一个月允许停机约 43 分钟；99% 时允许的时间多十倍，超过七个小时。多一个 9（从 99% 到 99.9%）会让允许的停机时间缩小到约十分之一，实现起来也更贵。</p></div>
 <div class="codebox" data-file="allowed.py" data-lang="python"># 0.999 means 99.9% available
+# round(number, 1) keeps one decimal place
 print(round(43200 * (1 - 0.999), 1))</div>
 <div class="try" id="p2"></div>
 <h2><span class="en">Step 3 · Chains are weaker than their parts</span><span class="zh">第 3 步 · 链条比它的每一环都弱</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">When a request needs two services in a row, both must work, so you multiply their availabilities. Two services at 99% each give 98.01%, worse than either alone. Every extra dependency lowers the total, so keep the chain short and add a backup where a failure would hurt most.</p>
-<p class="zh" style="margin:0 0 8px">当一个请求要依次经过两个服务时，两个都得正常，所以要把它们的可用性相乘。两个都是 99% 的服务合起来是 98.01%，比任何一个单独都差。每多一个依赖，总数就更低，所以要让链条短一些，并在故障代价最大的地方加备份。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">When a request needs two services in a row, both must work, so you multiply their availabilities. Two services at 99% each give 98.01%, worse than either alone. Every extra dependency lowers the total, so keep the chain short and add a backup where a failure would hurt most: two independent 99% copies side by side fail together only 1% x 1% of the time, so they give 99.99%.</p>
+<p class="zh" style="margin:0 0 8px">当一个请求要依次经过两个服务时，两个都得正常，所以要把它们的可用性相乘。两个都是 99% 的服务合起来是 98.01%，比任何一个单独都差。每多一个依赖，总数就更低，所以要让链条短一些，并在故障代价最大的地方加备份：两个相互独立的 99% 副本并排放，同时出故障的概率只有 1% x 1%，所以合起来是 99.99%。</p></div>
 <div class="codebox" data-file="chain.py" data-lang="python"># both services must work, so multiply
 print(round(0.99 * 0.99, 4))</div>
 <div class="try" id="p3"></div>
@@ -37,4 +38,4 @@ print(round(0.99 * 0.99, 4))</div>
 </main></div>
 <script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know how a service is deployed and watched (see “Logs and monitoring”).","zh":"知道服务怎样部署和监控（见“日志与监控”）。"},"goals":{"en":["Availability is a share of time","How much downtime is allowed","Chains are weaker than their parts"],"zh":["可用性是一段时间里的占比","允许多少停机时间","链条比它的每一环都弱"]},"prev":["05-logs-and-monitoring.html"]}}</script>
 <script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=c7c01a1c"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
-<script src="js/08-availability.js?v=379f9b59"></script></body></html>
+<script src="js/08-availability.js?v=6d938e46"></script></body></html>
