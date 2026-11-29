@@ -1,0 +1,9 @@
+/* Before-you-start data for each lesson. Shape in assets/site.js. */
+window.PREREQ={
+'01-agree-the-split.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A shared cost you know helps.", "zh": "基础要求：无。有一笔你熟悉的共同费用更好。"}, "goals": {"en": ["Agree before you spend", "Even or by what each used", "Write it down"], "zh": ["花钱之前先说好", "平分还是按各自用的", "写下来"]}},
+'02-shared-bills-at-home.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A shared cost you know helps.", "zh": "基础要求：无。有一笔你熟悉的共同费用更好。"}, "goals": {"en": ["List the bills", "Pay on a set day", "Review when things change"], "zh": ["列出账单", "定一个付款日", "情况变了就重新看"]}},
+'03-uneven-shares.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A shared cost you know helps.", "zh": "基础要求：无。有一笔你熟悉的共同费用更好。"}, "goals": {"en": ["Fair is not always equal", "Pay for what you use", "Agree a rule for surprises"], "zh": ["公平不一定平均", "按用量付", "为意外说好规则"]}},
+'04-lend-small.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A shared cost you know helps.", "zh": "基础要求：无。有一笔你熟悉的共同费用更好。"}, "goals": {"en": ["Lend only what you can lose", "Say when", "Keep it small"], "zh": ["只借出损失得起的", "说好什么时候还", "保持小额"]}},
+'05-keep-a-record.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A shared cost you know helps.", "zh": "基础要求：无。有一笔你熟悉的共同费用更好。"}, "goals": {"en": ["Write down who owes what", "Settle in one go", "Check together"], "zh": ["记下谁欠谁什么", "一次结清", "一起核对"]}},
+'06-ask-to-be-paid-back.html':{"tools": {"en": "Pen and paper", "zh": "纸笔"}, "know": {"en": "Nothing required. A shared cost you know helps.", "zh": "基础要求：无。有一笔你熟悉的共同费用更好。"}, "goals": {"en": ["Ask early and simply", "Offer a plan", "Know when to let go"], "zh": ["早点开口，说得简单", "提出分期", "知道何时放下"]}},
+};
