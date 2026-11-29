@@ -1,5 +1,5 @@
 /* Lessons grouped by concept. Titles are our own. */
-window.TRACK={id:'good-neighbours',title:{en:'Tidy home',zh:'家里保持整洁'},topics:[
+window.TRACK={id:'good-neighbours',title:{en:'Good neighbours',zh:'家里保持整洁'},topics:[
  {n:1,level:1,title:{en:"Starting well",zh:"好好开始"},items:[
   {k:'f',file:'01-say-hello.html',title:{en:"Say hello",zh:"先打个招呼"}},
   {k:'c',file:'02-know-the-shared-rules.html',title:{en:"Know the shared rules",zh:"了解共用规则"}},
