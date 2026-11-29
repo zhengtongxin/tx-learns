@@ -8,5 +8,6 @@ window.TRACK={id:'web-basics',title:{en:'Web basics',zh:'Web 基础'},topics:[
  {n:2,level:1,title:{en:"Using APIs",zh:"使用 API"},items:[
   {k:'f',file:'04-keys-and-authentication.html',title:{en:"Keys and authentication",zh:"密钥与身份验证"}},
   {k:'c',file:'05-calling-an-api.html',title:{en:"Calling an API",zh:"调用 API"}},
-  {k:'c',file:'06-webhooks-and-limits.html',title:{en:"Webhooks and limits",zh:"Webhook 与限额"}}]}
+  {k:'c',file:'06-webhooks-and-limits.html',title:{en:"Webhooks and limits",zh:"Webhook 与限额"}},
+  {k:'c',file:'08-retries-and-timeouts.html',title:{en:"Retries and timeouts",zh:"重试与超时"}}]}
 ]};

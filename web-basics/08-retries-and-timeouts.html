@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retries and timeouts | TX Learns</title>
+<meta name="description" content="Set a timeout, retry with growing waits, and retry only the failures that can pass"><meta property="og:title" content="Retries and timeouts | TX Learns"><meta property="og:description" content="Set a timeout, retry with growing waits, and retry only the failures that can pass"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/web-basics/08-retries-and-timeouts.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/web-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/web-basics/08-retries-and-timeouts.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/web-basics/08-retries-and-timeouts.html","url":"https://tx-learns.vercel.app/web-basics/08-retries-and-timeouts.html","name":"Retries and timeouts","alternateName":"重试与超时","description":"Set a timeout, retry with growing waits, and retry only the failures that can pass","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Beginner","teaches":"Using APIs","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Web basics","url":"https://tx-learns.vercel.app/web-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Web basics","item":"https://tx-learns.vercel.app/web-basics/index.html"},{"@type":"ListItem","position":3,"name":"Retries and timeouts","item":"https://tx-learns.vercel.app/web-basics/08-retries-and-timeouts.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Using APIs · Lesson 4</span><span class="zh">使用 API · 第 4 课</span></span><h1><span class="en">Retries and timeouts</span><span class="zh">重试与超时</span></h1><p class="meta"><span class="en">Set a timeout, retry with growing waits, and retry only the failures that can pass · ~9 min · reading and practice</span><span class="zh">设置超时，用越来越久的等待来重试，并且只重试有可能成功的失败 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · Calls fail sometimes</span><span class="zh">第 1 步 · 调用有时会失败</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A network call can be slow, drop out or hit a busy server, and without a limit your program waits forever. Always set a timeout, a number of seconds after which you give up, for example requests.get(url, timeout=5), where requests is a popular add-on library (pip install requests) and url is the address you call. A failure is normal: plan for it. In the code below, each item in the list is one attempt, and enumerate(results, 1) counts them from 1.</p>
+<p class="zh" style="margin:0 0 8px">网络调用可能很慢、掉线，或者碰上繁忙的服务器；不设上限，你的程序会一直等下去。一定要设超时，也就是等多少秒就放弃，例如 requests.get(url, timeout=5)，其中 requests 是一个常用的附加库（pip install requests），url 是你要调用的地址。失败很正常：要提前做好准备。下面的代码里，列表的每一项代表一次尝试，enumerate(results, 1) 从 1 开始给它们编号。</p></div>
+<div class="codebox" data-file="retry.py" data-lang="python">results = ["error", "error", "ok"]
+for n, r in enumerate(results, 1):
+    if r == "ok":
+        print("done after", n)
+        break</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · Retry with growing waits</span><span class="zh">第 2 步 · 重试，等待越来越久</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Many failures pass in a moment, so try again, but wait longer each time: 1, 2, 4, 8 seconds. This is called backoff, and it stops you from hammering a server that is already struggling. Always cap the number of tries, or a broken service traps your program in a loop.</p>
+<p class="zh" style="margin:0 0 8px">很多故障过一会儿就好了，所以可以再试一次，但每次等得更久：1、2、4、8 秒。这叫退避，它能避免你不停地冲击一个已经吃力的服务器。一定要限制重试次数，否则服务坏了，你的程序就会困在循环里。</p></div>
+<div class="codebox" data-file="backoff.py" data-lang="python"># 2**i is 2 to the power i: 1, 2, 4, 8
+# range(4) gives i = 0, 1, 2, 3
+delays = [1 * 2**i for i in range(4)]
+print(delays)</div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · Retry only what can work</span><span class="zh">第 3 步 · 只重试有希望成功的</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A 429 (slow down) or a 500, 502 or 503 (the server has a problem) may work next time, so retry them. A 404 or 401 will fail the same way every time, because the request itself is wrong, so fix it instead of retrying.</p>
+<p class="zh" style="margin:0 0 8px">429（请慢一点）或 500、502、503（服务器出了问题）下次可能就成功，所以可以重试。404 或 401 每次都会以同样的方式失败，因为请求本身有问题，要去修正它，而不是重试。</p></div>
+<div class="codebox" data-file="which.py" data-lang="python"># the set lists the codes worth retrying
+# "in" asks: is the code in the set?
+code = 404
+print(code in {429, 500, 502, 503})</div>
+<div class="try" id="p3"></div>
+<h2><span class="en">Sort the habits</span><span class="zh">给这些做法分类</span></h2>
+<p class="en">Sort these methods as good or weak: tap a method, then tap its group.</p>
+<p class="zh">把这些方法分为好或弱：先点一个方法，再点它所属的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Change range(4) to range(6) and read the new list of waits.</span><span class="zh"><b>动手做：</b>把 range(4) 改成 range(6)，看新的等待时间列表。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> List the status codes you would retry for a rate-limited call.</span><span class="zh"><b>核对：</b>列出被限流的调用里，你会重试的状态码。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• Always set a timeout so a call cannot wait forever.<br>• Retry with growing waits (backoff) and cap the tries.<br>• Retry 429 (slow down) and the 5xx codes; for other 4xx codes, fix the request.<br>• A failure is normal: plan for it.</p><p class="zh" style="margin:0">• 一定要设超时，避免调用无限等待。<br>• 重试时等待越来越久（退避），并限制次数。<br>• 429（请慢一点）和 5xx 可以重试；其他 4xx 要去修正请求。<br>• 失败很正常：要提前做好准备。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>Web basics</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know what a status code is (see “Status codes and headers”).","zh":"知道状态码是什么（见“状态码与头信息”）。"},"goals":{"en":["Calls fail sometimes","Retry with growing waits","Retry only what can work"],"zh":["调用有时会失败","重试，等待越来越久","只重试有希望成功的"]},"prev":["06-webhooks-and-limits.html"]}}</script>
+<script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=7dd440bc"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/08-retries-and-timeouts.js?v=ffe631bb"></script></body></html>
