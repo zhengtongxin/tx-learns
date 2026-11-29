@@ -8,5 +8,6 @@ window.TRACK={id:'focus-and-time',title:{en:'Focus and time',zh:'专注与时间
   {k:'f',file:'04-focus-and-interruptions.html',title:{en:"Focus and interruptions",zh:"专注与打断"}},
   {k:'c',file:'05-starting-and-finishing.html',title:{en:"Starting and finishing",zh:"开始与完成"}},
   {k:'c',file:'06-reviewing-your-week.html',title:{en:"Reviewing your week",zh:"回顾一周"}},
-  {k:'c',file:'07-batching-small-tasks.html',title:{en:"Batching small tasks",zh:"集中处理小事"}}]}
+  {k:'c',file:'07-batching-small-tasks.html',title:{en:"Batching small tasks",zh:"集中处理小事"}},
+  {k:'c',file:'08-energy-and-breaks.html',title:{en:"Energy and breaks",zh:"精力与休息"}}]}
 ]};
