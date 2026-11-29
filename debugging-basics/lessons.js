@@ -8,5 +8,6 @@ window.TRACK={id:'debugging-basics',title:{en:'Debugging',zh:'调试'},topics:[
  {n:2,level:2,title:{en:"Fixing it for good",zh:"彻底修好"},items:[
   {k:'f',file:'04-looking-inside.html',title:{en:"Looking inside",zh:"看清内部"}},
   {k:'c',file:'05-fix-and-prove-it.html',title:{en:"Fix and prove it",zh:"修复并证明"}},
-  {k:'c',file:'06-debugging-with-ai.html',title:{en:"Debugging with AI",zh:"和 AI 一起调试"}}]}
+  {k:'c',file:'06-debugging-with-ai.html',title:{en:"Debugging with AI",zh:"和 AI 一起调试"}},
+  {k:'c',file:'08-bug-reports.html',title:{en:"Bug reports",zh:"错误报告"}}]}
 ]};

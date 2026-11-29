@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bug reports | TX Learns</title>
+<meta name="description" content="Write a bug report someone can act on: steps, expected, actual, evidence and one problem"><meta property="og:title" content="Bug reports | TX Learns"><meta property="og:description" content="Write a bug report someone can act on: steps, expected, actual, evidence and one problem"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/debugging-basics/08-bug-reports.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/debugging-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/debugging-basics/08-bug-reports.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/debugging-basics/08-bug-reports.html","url":"https://tx-learns.vercel.app/debugging-basics/08-bug-reports.html","name":"Bug reports","alternateName":"错误报告","description":"Write a bug report someone can act on: steps, expected, actual, evidence and one problem","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Intermediate","teaches":"Fixing it for good","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Debugging","url":"https://tx-learns.vercel.app/debugging-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Debugging","item":"https://tx-learns.vercel.app/debugging-basics/index.html"},{"@type":"ListItem","position":3,"name":"Bug reports","item":"https://tx-learns.vercel.app/debugging-basics/08-bug-reports.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Fixing it for good · Lesson 4</span><span class="zh">彻底修好 · 第 4 课</span></span><h1><span class="en">Bug reports</span><span class="zh">错误报告</span></h1><p class="meta"><span class="en">Write a bug report someone can act on: steps, expected, actual, evidence and one problem · ~9 min · reading and practice</span><span class="zh">写出别人能照着处理的错误报告：步骤、期望、实际、证据和一个问题 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · Say what you did, expected and saw</span><span class="zh">第 1 步 · 说清你做了什么、期望什么、看到什么</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A bug report is how you hand a problem to someone else, or to an AI, so they can find it without asking you ten questions. Write three things: the steps you took, what you expected, and what actually happened. Someone who cannot reproduce the bug cannot fix it.</p>
+<p class="zh" style="margin:0 0 8px">错误报告是你把问题交给别人（或交给 AI）的方式，让对方不用问你十个问题就能找到它。写三件事：你做了哪些步骤、你期望什么、实际发生了什么。别人复现不了这个错误，就修不了它。</p></div>
+<div class="codebox" data-file="report.txt" data-lang="text">Title: Saving a note with an empty title crashes the app
+Steps: open a new note, leave the title empty, press Save
+Expected: a message asking for a title
+Actual: the page goes blank (the Python code behind it raised an error)</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · Add the evidence</span><span class="zh">第 2 步 · 附上证据</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Copy the exact error message instead of describing it, and say which version or setting you used, because a bug can appear on only one of them. Add the smallest example that still shows the bug: remove one thing at a time and keep the error. Remove passwords, keys and personal details first, because a report is read by many people.</p>
+<p class="zh" style="margin:0 0 8px">把错误信息原样复制下来，而不是用自己的话描述，并说明你用的版本或设置，因为错误可能只出现在某一个版本或设置上。再附上仍能出现这个错误的最小例子：每次去掉一样东西，只要错误还在就继续。先删掉密码、密钥和个人信息，因为报告会被很多人看到。</p></div>
+<div class="codebox" data-file="evidence.txt" data-lang="text">Error: ValueError: title is empty  (copied, not retyped)
+Version: app 1.4, Python 3.12
+Smallest example: save_note({"title": ""})   # save_note is the app's save function</div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · One bug, and what you tried</span><span class="zh">第 3 步 · 一个错误，加上你试过什么</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Put one problem in each report, so each can be fixed and closed on its own. Finish by saying what you already tried, such as restarting or using a different file, so nobody repeats it. Keep your guess about the cause separate and label it as a guess.</p>
+<p class="zh" style="margin:0 0 8px">一份报告只写一个问题，这样每个问题都能单独修好、单独关闭。最后写下你已经试过什么，比如重启或换一个文件，免得别人重复。你对原因的猜测要单独写，并标明这是猜测。</p></div>
+<div class="codebox" data-file="tried.txt" data-lang="text">Tried: restarting the app, a different browser
+Result: same blank page both times
+Guess (not sure): the empty title is not checked</div>
+<div class="try" id="p3"></div>
+<h2><span class="en">Sort the habits</span><span class="zh">给这些做法分类</span></h2>
+<p class="en">Sort these methods as good or weak: tap a method, then tap its group.</p>
+<p class="zh">把这些方法分为好或弱：先点一个方法，再点它所属的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Write a three-line report for a bug you met this week: steps, expected, actual.</span><span class="zh"><b>动手做：</b>为你这周遇到的一个错误写三行报告：步骤、期望、实际。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Reread your report and cross out anything that is a guess, then label it as a guess.</span><span class="zh"><b>核对：</b>重读你的报告，把猜测的部分划出来，并标明是猜测。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• Write the steps, what you expected and what happened.<br>• Copy the exact error and add the smallest example.<br>• One problem per report, and say what you tried.<br>• Remove secrets and personal details first.</p><p class="zh" style="margin:0">• 写下步骤、你的期望和实际发生的事。<br>• 原样复制错误信息，并附上最小例子。<br>• 一份报告只写一个问题，并写下你试过什么。<br>• 先删掉密钥和个人信息。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>Debugging</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Reading is enough","zh":"只需阅读"},"know":{"en":"The earlier lessons of this track.","zh":"本路线前面的课。"},"goals":{"en":["Say what you did, expected and saw","Add the evidence","One bug, and what you tried"],"zh":["说清你做了什么、期望什么、看到什么","附上证据","一个错误，加上你试过什么"]},"prev":["06-debugging-with-ai.html"]}}</script>
+<script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=0cc421b3"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/08-bug-reports.js?v=934e783f"></script></body></html>
