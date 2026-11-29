@@ -28,6 +28,7 @@ function tidy(s){
  ['stats','miss','used','days'].forEach(function(k){if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});
  Object.keys(s.stats).forEach(function(k){var v=s.stats[k];if(!v||typeof v!=='object'){delete s.stats[k];return}v.h=(Array.isArray(v.h)?v.h:[]).map(function(x){return x?1:0});v.n=num(v.n);v.c=num(v.c);v.last=num(v.last)});
  Object.keys(s.days).forEach(function(k){var v=s.days[k];if(!v||typeof v!=='object'){delete s.days[k];return}v.n=num(v.n);v.c=num(v.c)});
+ if(s.exam!=='custom'&&!EX.some(function(x){return x.id===s.exam}))s.exam='custom';
  if([5,10,20].indexOf(s.perDay)<0)s.perDay=10;if(s.goal!=='exam')s.goal='understand';if(s.model!=='better')s.model='light';
  return s}
 function fresh(){return {v:1,goal:'understand',exam:'custom',ver:'',cname:'',ctext:'',model:'light',perDay:10,mats:[],stats:{},miss:{},used:{},bank:[],days:{},rounds:0}}
@@ -262,7 +263,7 @@ function renderGoal(){
    (cu?'<p class="rowf"><label>'+T('Exam name','考试名称')+' <input type="text" id="cname" maxlength="60" value="'+esc(S.cname||'')+'" placeholder="'+esc(PH('e.g. my certification','例如：我要考的证书'))+'"></label></p>'+
      '<p class="rowf"><label>'+T('Areas and weights, one per line','领域和比例，每行一个')+'<textarea id="ctext" rows="5" aria-label="Areas and weights · 领域和比例" placeholder="'+esc(PH('Area one, 40\nArea two, 35\nArea three, 25','领域一, 40\n领域二, 35\n领域三, 25'))+'">'+esc(S.ctext||'')+'</textarea></label></p>'+
      '<p class="meta" id="chint">'+chint(d.length)+'</p>'
-    :'<p class="meta">'+d.map(function(a){return T(a.name.en,a.name.zh)+' '+a.weight+'%'}).join(' · ')+T('. ','。')+T('Questions follow these shares. Check them against the','题目按这些比例出。请对照')+' <a href="https://www.pmi.org/certifications/project-management-pmp" target="_blank" rel="noopener noreferrer">'+T('official outline','官方考纲')+'</a>.</p>'):
+    :'<p class="meta">'+d.map(function(a){return T(a.name.en,a.name.zh)+' '+a.weight+'%'}).join(' · ')+T('. ','。')+T('Questions follow these shares. Check them against the','题目按这些比例出。请对照')+(x.e.url?' <a href="'+esc(x.e.url)+'" target="_blank" rel="noopener noreferrer">'+T('official outline','官方考纲')+'</a>.':' '+T('official outline.','官方考纲。'))+'</p>'):
    '<p class="meta">'+T('Questions spread across your files and lean toward what you miss.','题目分布在你的各个文件里，并偏向你答错的地方。')+'</p>')+'<p class="acts"><button class="btn pri" data-go="model">'+T('Continue: the model','继续：模型')+' →</button></p>'}
 function renderModel(busy,err){
  renderFlow();
