@@ -8,5 +8,6 @@ window.TRACK={id:'spreadsheet-basics',title:{en:'Spreadsheet basics',zh:'电子�
  {n:2,level:2,title:{en:"Making sense of data",zh:"读懂数据"},items:[
   {k:'f',file:'04-sorting-and-filtering.html',title:{en:"Sorting and filtering",zh:"排序与筛选"}},
   {k:'c',file:'05-summaries-and-lookups.html',title:{en:"Summaries and lookups",zh:"汇总与查找"}},
-  {k:'c',file:'06-charts-and-checks.html',title:{en:"Charts and checks",zh:"图表与核对"}}]}
+  {k:'c',file:'06-charts-and-checks.html',title:{en:"Charts and checks",zh:"图表与核对"}},
+  {k:'c',file:'08-working-with-dates.html',title:{en:"Working with dates",zh:"处理日期"}}]}
 ]};
