@@ -8,5 +8,6 @@ window.TRACK={id:'explaining-well',title:{en:'Explaining well',zh:'讲清楚'},t
  {n:2,level:2,title:{en:"While you explain",zh:"讲的时候"},items:[
   {k:'f',file:'04-checking-understanding.html',title:{en:"Checking understanding",zh:"检查理解"}},
   {k:'c',file:'05-handling-questions.html',title:{en:"Handling questions",zh:"应对提问"}},
-  {k:'c',file:'06-practice-and-feedback.html',title:{en:"Practice and feedback",zh:"练习与反馈"}}]}
+  {k:'c',file:'06-practice-and-feedback.html',title:{en:"Practice and feedback",zh:"练习与反馈"}},
+  {k:'c',file:'08-showing-a-worked-example.html',title:{en:"Showing a worked example",zh:"演示一遍"}}]}
 ]};
