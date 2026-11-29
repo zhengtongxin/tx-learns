@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Availability | TX Learns</title>
+<meta name="description" content="Turn an availability percentage into minutes of downtime, and see why chains of services are weaker"><meta property="og:title" content="Availability | TX Learns"><meta property="og:description" content="Turn an availability percentage into minutes of downtime, and see why chains of services are weaker"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/cloud-basics/08-availability.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/cloud-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/cloud-basics/08-availability.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/cloud-basics/08-availability.html","url":"https://tx-learns.vercel.app/cloud-basics/08-availability.html","name":"Availability","alternateName":"可用性","description":"Turn an availability percentage into minutes of downtime, and see why chains of services are weaker","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Intermediate","teaches":"Keeping it running","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Cloud basics","url":"https://tx-learns.vercel.app/cloud-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Cloud basics","item":"https://tx-learns.vercel.app/cloud-basics/index.html"},{"@type":"ListItem","position":3,"name":"Availability","item":"https://tx-learns.vercel.app/cloud-basics/08-availability.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Keeping it running · Lesson 5</span><span class="zh">让它持续运行 · 第 5 课</span></span><h1><span class="en">Availability</span><span class="zh">可用性</span></h1><p class="meta"><span class="en">Turn an availability percentage into minutes of downtime, and see why chains of services are weaker · ~9 min · reading and practice</span><span class="zh">把可用性百分数换算成停机分钟数，并看看为什么多个服务串在一起会更弱 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · Availability is a share of time</span><span class="zh">第 1 步 · 可用性是一段时间里的占比</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Availability is the share of time a service works, written as a percentage. A 30-day month has 30 x 24 x 60 minutes, and every minute of downtime comes out of that total. Start by knowing the total.</p>
+<p class="zh" style="margin:0 0 8px">可用性是服务正常工作的时间占比，用百分数表示。一个 30 天的月份有 30 x 24 x 60 分钟，每一分钟的故障都要从这个总数里扣掉。先要知道总数是多少。</p></div>
+<div class="codebox" data-file="month.py" data-lang="python"># days x hours x minutes
+print(30 * 24 * 60)</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · How much downtime is allowed</span><span class="zh">第 2 步 · 允许多少停机时间</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Allowed downtime is the total times the part you may lose: total x (1 - availability). Write 99.9% as 0.999 (divide by 100). At 99.9% a month allows about 43 minutes down. At 99% it allows ten times more, over seven hours. One extra nine (99% to 99.9%) cuts the allowed downtime about tenfold, and it costs more to deliver.</p>
+<p class="zh" style="margin:0 0 8px">允许的停机时间等于总时间乘以你可以损失的那一部分：总时间 x (1 - 可用性)。把 99.9% 写成 0.999（除以 100）。可用性 99.9% 时，一个月允许停机约 43 分钟；99% 时允许的时间多十倍，超过七个小时。多一个 9（从 99% 到 99.9%）会让允许的停机时间缩小到约十分之一，实现起来也更贵。</p></div>
+<div class="codebox" data-file="allowed.py" data-lang="python"># 0.999 means 99.9% available
+# round(number, 1) keeps one decimal place
+print(round(43200 * (1 - 0.999), 1))</div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · Chains are weaker than their parts</span><span class="zh">第 3 步 · 链条比它的每一环都弱</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">When a request needs two services in a row, both must work, so you multiply their availabilities. Two services at 99% each give 98.01%, worse than either alone. Every extra dependency lowers the total, so keep the chain short and add a backup where a failure would hurt most: two independent 99% copies side by side fail together only 1% x 1% of the time, so they give 99.99%.</p>
+<p class="zh" style="margin:0 0 8px">当一个请求要依次经过两个服务时，两个都得正常，所以要把它们的可用性相乘。两个都是 99% 的服务合起来是 98.01%，比任何一个单独都差。每多一个依赖，总数就更低，所以要让链条短一些，并在故障代价最大的地方加备份：两个相互独立的 99% 副本并排放，同时出故障的概率只有 1% x 1%，所以合起来是 99.99%。</p></div>
+<div class="codebox" data-file="chain.py" data-lang="python"># both services must work, so multiply
+print(round(0.99 * 0.99, 4))</div>
+<div class="try" id="p3"></div>
+<h2><span class="en">Sort the habits</span><span class="zh">给这些做法分类</span></h2>
+<p class="en">Sort these methods as good or weak: tap a method, then tap its group.</p>
+<p class="zh">把这些方法分为好或弱：先点一个方法，再点它所属的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Change 0.999 to 0.99 and read how many minutes of downtime that allows.</span><span class="zh"><b>动手做：</b>把 0.999 改成 0.99，看看允许多少分钟的停机时间。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Work out the availability of three services of 99% each, in a chain.</span><span class="zh"><b>核对：</b>算出三个 99% 的服务串在一起的可用性。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• Availability is the share of time a service works.<br>• Allowed downtime = total time x (1 - availability).<br>• In a chain, multiply the availabilities.<br>• Every extra dependency lowers the total.</p><p class="zh" style="margin:0">• 可用性是服务正常工作的时间占比。<br>• 允许停机时间 = 总时间 x (1 - 可用性)。<br>• 链条上要把各个可用性相乘。<br>• 每多一个依赖，总数就更低。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>Cloud basics</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know how a service is deployed and watched (see “Logs and monitoring”).","zh":"知道服务怎样部署和监控（见“日志与监控”）。"},"goals":{"en":["Availability is a share of time","How much downtime is allowed","Chains are weaker than their parts"],"zh":["可用性是一段时间里的占比","允许多少停机时间","链条比它的每一环都弱"]},"prev":["05-logs-and-monitoring.html"]}}</script>
+<script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=c7c01a1c"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/08-availability.js?v=6d938e46"></script></body></html>
