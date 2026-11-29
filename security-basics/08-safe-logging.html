@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safe logging | TX Learns</title>
+<meta name="description" content="Keep secrets and personal details out of logs: mask them, or log only the fields you need"><meta property="og:title" content="Safe logging | TX Learns"><meta property="og:description" content="Keep secrets and personal details out of logs: mask them, or log only the fields you need"><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/security-basics/08-safe-logging.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/security-basics.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-11-29">
+<link rel="canonical" href="https://tx-learns.vercel.app/security-basics/08-safe-logging.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=66ccc16b"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/security-basics/08-safe-logging.html","url":"https://tx-learns.vercel.app/security-basics/08-safe-logging.html","name":"Safe logging","alternateName":"安全的日志","description":"Keep secrets and personal details out of logs: mask them, or log only the fields you need","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Intermediate","teaches":"Limiting the damage","dateModified":"2026-11-29","isPartOf":{"@type":"CollectionPage","name":"Safe code","url":"https://tx-learns.vercel.app/security-basics/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"Safe code","item":"https://tx-learns.vercel.app/security-basics/index.html"},{"@type":"ListItem","position":3,"name":"Safe logging","item":"https://tx-learns.vercel.app/security-basics/08-safe-logging.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Limiting the damage · Lesson 4</span><span class="zh">限制损失 · 第 4 课</span></span><h1><span class="en">Safe logging</span><span class="zh">安全的日志</span></h1><p class="meta"><span class="en">Keep secrets and personal details out of logs: mask them, or log only the fields you need · ~9 min · reading and practice</span><span class="zh">让密钥和个人信息远离日志：遮住它们，或者只记录需要的字段 · 约 9 分钟 · 阅读加练习</span></p></div>
+
+<h2><span class="en">Step 1 · Logs are read by many people</span><span class="zh">第 1 步 · 日志会被很多人看到</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A log helps you debug, but it is copied to dashboards, chats and tickets that more people can read than your code. Anything you log is stored for a long time, so never write secrets into it: passwords, keys and tokens. If you must show one, keep only the first few characters and hide the rest.</p>
+<p class="zh" style="margin:0 0 8px">日志能帮你排查问题，但它会被复制到仪表盘、聊天和工单里，看到它的人比看到代码的人多。写进日志的东西会保存很久，所以绝不要把密码、密钥和令牌写进去。如果非要显示，只保留前几个字符，其余的遮住。</p></div>
+<div class="codebox" data-file="mask.py" data-lang="python"># token[:3] is the first 3 characters
+token = "abc123secret"
+print("key=" + token[:3] + "***")</div>
+<div class="try" id="p1"></div>
+<h2><span class="en">Step 2 · Hide personal details</span><span class="zh">第 2 步 · 隐藏个人信息</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Names, emails and phone numbers are personal data too. Log an id, or a masked version, instead of the full value. Split the email at the @ and keep the first letter of the name plus the domain: you can still tell which kind of user it was without exposing the person.</p>
+<p class="zh" style="margin:0 0 8px">姓名、邮箱和电话号码也是个人数据。日志里写编号，或者写遮住一部分的版本，不要写完整内容。把邮箱按 @ 拆开，只留名字的第一个字母和域名：你仍能判断是哪一类用户，却不会暴露这个人。</p></div>
+<div class="codebox" data-file="email.py" data-lang="python"># split("@") cuts the text at the @ into two parts
+email = "ann@example.com"
+name, domain = email.split("@")
+print(name[0] + "***@" + domain)</div>
+<div class="try" id="p2"></div>
+<h2><span class="en">Step 3 · Log only what you need</span><span class="zh">第 3 步 · 只记录需要的内容</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Before logging a whole record, remove the sensitive fields. A list comprehension can keep every key except the password: [k for k in fields if k != "password"]. Better still, log the few fields you need, such as the action and the time.</p>
+<p class="zh" style="margin:0 0 8px">记录整条数据之前，先去掉敏感字段。列表推导式可以保留除密码以外的所有键：[k for k in fields if k != "password"]。更好的做法是只记录你需要的几个字段，比如操作和时间。</p></div>
+<div class="codebox" data-file="fields.py" data-lang="python"># the loop keeps each key except "password"
+fields = {"user": "ann", "password": "x1", "city": "KL"}
+print([k for k in fields if k != "password"])</div>
+<div class="try" id="p3"></div>
+<h2><span class="en">Sort the habits</span><span class="zh">给这些做法分类</span></h2>
+<p class="en">Sort these methods as good or weak: tap a method, then tap its group.</p>
+<p class="zh">把这些方法分为好或弱：先点一个方法，再点它所属的组。</p><div class="sc" id="g1"></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Do it:</b> Change token[:3] to token[:5] and see how much of the key leaks.</span><span class="zh"><b>动手做：</b>把 token[:3] 改成 token[:5]，看有多少密钥泄露出来。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Check it:</b> Mask the email bob@example.com the same way and read the result.</span><span class="zh"><b>核对：</b>用同样的方法遮住邮箱 bob@example.com，看看结果。</span></span></label></div>
+
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• Never write passwords, keys or tokens into a log.<br>• Mask personal details; log an id instead of the full value.<br>• Remove sensitive fields, or log only the few you need.<br>• Logs travel far and live long: treat them as public.</p><p class="zh" style="margin:0">• 绝不要把密码、密钥或令牌写进日志。<br>• 遮住个人信息；日志里写编号，而不是完整内容。<br>• 去掉敏感字段，或者只记录需要的几个。<br>• 日志传得远、留得久：把它当作公开的。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>Safe code</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script type="application/json" id="lesson-data">{"p":{"tools":{"en":"Python 3","zh":"Python 3"},"know":{"en":"Know what a secret is (see “Secrets and keys”).","zh":"知道什么是密钥凭证（见“密钥与凭证”）。"},"goals":{"en":["Logs are read by many people","Hide personal details","Log only what you need"],"zh":["日志会被很多人看到","隐藏个人信息","只记录需要的内容"]},"prev":["06-security-with-ai.html"]}}</script>
+<script src="../tracks.js?v=c2535232"></script><script src="lessons.js?v=99e71870"></script><script src="../assets/site.js?v=5deea3d4"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/08-safe-logging.js?v=c390fe7f"></script></body></html>
