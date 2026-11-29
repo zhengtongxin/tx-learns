@@ -8,5 +8,6 @@ window.TRACK={id:'creative-thinking',title:{en:'Creative thinking',zh:'想出新
   {k:'f',file:'04-combine-and-twist.html',title:{en:"Combine and twist",zh:"组合与变形"}},
   {k:'c',file:'05-test-small.html',title:{en:"Test small",zh:"小测试"}},
   {k:'c',file:'06-make-room-for-ideas.html',title:{en:"Make room for ideas",zh:"给点子留空间"}},
-  {k:'c',file:'07-choosing-which-idea-to-try.html',title:{en:"Choosing which idea to try",zh:"选哪个点子来试"}}]}
+  {k:'c',file:'07-choosing-which-idea-to-try.html',title:{en:"Choosing which idea to try",zh:"选哪个点子来试"}},
+  {k:'c',file:'08-working-with-constraints.html',title:{en:"Working with constraints",zh:"用好限制"}}]}
 ]};
