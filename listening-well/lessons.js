@@ -8,5 +8,6 @@ window.TRACK={id:'listening-well',title:{en:'Listening well',zh:'会倾听'},top
   {k:'f',file:'04-say-it-back.html',title:{en:"Say it back",zh:"把话说回去"}},
   {k:'c',file:'05-notice-feelings.html',title:{en:"Notice feelings",zh:"留意情绪"}},
   {k:'c',file:'06-when-it-is-hard.html',title:{en:"When it is hard",zh:"听不下去的时候"}},
-  {k:'c',file:'07-listening-in-writing.html',title:{en:"Listening in writing",zh:"书面倾听"}}]}
+  {k:'c',file:'07-listening-in-writing.html',title:{en:"Listening in writing",zh:"书面倾听"}},
+  {k:'c',file:'08-listening-in-groups.html',title:{en:"Listening in groups",zh:"在群体中倾听"}}]}
 ]};
