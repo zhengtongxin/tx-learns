@@ -7,24 +7,24 @@
 <div class="hero"><span class="tag"><span class="en">Limiting the damage · Lesson 4</span><span class="zh">限制损失 · 第 4 课</span></span><h1><span class="en">Safe logging</span><span class="zh">安全的日志</span></h1><p class="meta"><span class="en">Keep secrets and personal details out of logs: mask them, or log only the fields you need · ~9 min · reading and practice</span><span class="zh">让密钥和个人信息远离日志：遮住它们，或者只记录需要的字段 · 约 9 分钟 · 阅读加练习</span></p></div>
 
 <h2><span class="en">Step 1 · Logs are read by many people</span><span class="zh">第 1 步 · 日志会被很多人看到</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A log helps you debug, but it is copied to dashboards, chats and tickets that more people can read than your code. Anything you log is stored for a long time, so never write secrets into it: passwords, keys and tokens. If you must show one, keep only the first few characters and hide the rest.</p>
-<p class="zh" style="margin:0 0 8px">日志能帮你排查问题，但它会被复制到仪表盘、聊天和工单里，看到它的人比看到代码的人多。写进日志的东西会保存很久，所以绝不要把密码、密钥和令牌写进去。如果非要显示，只保留前几个字符，其余的遮住。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">A log helps you debug, but it is copied to dashboards, chats and tickets that more people can read than your code. Anything you log is stored for a long time, so never write secrets into it: passwords, keys and tokens. If you must show one, keep only the first few characters and hide the rest; even a few characters leak a little, so keep as few as you can. Here print() stands in for a real logging tool, such as Python's logging module.</p>
+<p class="zh" style="margin:0 0 8px">日志能帮你排查问题，但它会被复制到仪表盘、聊天和工单里，看到它的人比看到代码的人多。写进日志的东西会保存很久，所以绝不要把密码、密钥和令牌写进去。如果非要显示，只保留前几个字符，其余的遮住；即使几个字符也会泄露一点，所以越少越好。这里的 print() 代替真正的日志工具，比如 Python 的 logging 模块。</p></div>
 <div class="codebox" data-file="mask.py" data-lang="python"># token[:3] is the first 3 characters
 token = "abc123secret"
 print("key=" + token[:3] + "***")</div>
 <div class="try" id="p1"></div>
 <h2><span class="en">Step 2 · Hide personal details</span><span class="zh">第 2 步 · 隐藏个人信息</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Names, emails and phone numbers are personal data too. Log an id, or a masked version, instead of the full value. Split the email at the @ and keep the first letter of the name plus the domain: you can still tell which kind of user it was without exposing the person.</p>
-<p class="zh" style="margin:0 0 8px">姓名、邮箱和电话号码也是个人数据。日志里写编号，或者写遮住一部分的版本，不要写完整内容。把邮箱按 @ 拆开，只留名字的第一个字母和域名：你仍能判断是哪一类用户，却不会暴露这个人。</p></div>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Names, emails and phone numbers are personal data too. Log an id, or a masked version, instead of the full value. Split the email at the @ and keep the first letter of the name plus the domain: the domain still shows which kind of user it was, but the first letter is still a little personal, so a user id is safest. Also delete old logs after a set time.</p>
+<p class="zh" style="margin:0 0 8px">姓名、邮箱和电话号码也是个人数据。日志里写编号，或者写遮住一部分的版本，不要写完整内容。把邮箱按 @ 拆开，只留名字的第一个字母和域名：域名仍能显示是哪一类用户，但第一个字母仍有一点个人信息，所以用户编号最安全。旧日志也要在一段时间后删除。</p></div>
 <div class="codebox" data-file="email.py" data-lang="python"># split("@") cuts the text at the @ into two parts
 email = "ann@example.com"
 name, domain = email.split("@")
 print(name[0] + "***@" + domain)</div>
 <div class="try" id="p2"></div>
 <h2><span class="en">Step 3 · Log only what you need</span><span class="zh">第 3 步 · 只记录需要的内容</span></h2>
-<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Before logging a whole record, remove the sensitive fields. A list comprehension can keep every key except the password: [k for k in fields if k != "password"]. Better still, log the few fields you need, such as the action and the time.</p>
-<p class="zh" style="margin:0 0 8px">记录整条数据之前，先去掉敏感字段。列表推导式可以保留除密码以外的所有键：[k for k in fields if k != "password"]。更好的做法是只记录你需要的几个字段，比如操作和时间。</p></div>
-<div class="codebox" data-file="fields.py" data-lang="python"># the loop keeps each key except "password"
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><p class="en" style="margin:0 0 8px">Before logging a whole record, remove the sensitive fields. A list comprehension (a short loop written in one line) can keep every dictionary key (a label such as user or city) except the password: [k for k in fields if k != "password"]. Better still, log the few fields you need, such as the action and the time.</p>
+<p class="zh" style="margin:0 0 8px">记录整条数据之前，先去掉敏感字段。列表推导式（写成一行的简短循环）可以保留除密码以外的所有字典键（像 user、city 这样的标签）：[k for k in fields if k != "password"]。更好的做法是只记录你需要的几个字段，比如操作和时间。</p></div>
+<div class="codebox" data-file="fields.py" data-lang="python"># the comprehension keeps each key except "password"
 fields = {"user": "ann", "password": "x1", "city": "KL"}
 print([k for k in fields if k != "password"])</div>
 <div class="try" id="p3"></div>
