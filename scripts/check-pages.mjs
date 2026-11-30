@@ -98,7 +98,7 @@ const live = TR.flatMap(t => t.T.topics.flatMap(w => w.items).filter(x => x.file
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const want = {
   'sitemap.xml': '<?xml version="1.0" encoding="UTF-8"?>\n<!-- Made by node scripts/check-pages.mjs --fix from lessons.js. Do not edit by hand. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    ['', 'ecosystem.html', 'glossary.html', 'about.html', 'tracks.html', 'study/index.html', 'study/about.html', 'study/how.html', ...TR.map(t => t.dir + '/index.html'), ...live.map(x => x.path)].map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n') + '\n</urlset>\n',
+    ['', 'ecosystem.html', 'glossary.html', 'ai-map.html', 'about.html', 'tracks.html', 'study/index.html', 'study/about.html', 'study/how.html', ...TR.map(t => t.dir + '/index.html'), ...live.map(x => x.path)].map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n') + '\n</urlset>\n',
   // One file with every track's published lesson files and titles, so the tracks page and the "What next" card need no request per track.
   'tracks-index.js': '/* Made by node scripts/check-pages.mjs --fix from each <track>/lessons.js. Do not edit by hand. */\nwindow.TRACK_INDEX=' +
     JSON.stringify(Object.fromEntries(TR.map(t => { const items = t.T.topics.flatMap(w => w.items), pub = items.filter(x => x.file); return [t.dir, { topics: t.T.topics.length, total: items.length, files: pub.map(x => x.file), titles: Object.fromEntries(pub.map(x => [x.file, x.title])) }]; }))) + ';\n',
