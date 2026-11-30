@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded',function(){
  var info=m.querySelector('.info'),cur=null;
  function show(k){cur=k;var n=N[k];m.classList.add('pick');
   m.querySelectorAll('.nd').forEach(function(b){var q=b.dataset.k;b.classList.toggle('on',q===k);b.setAttribute('aria-pressed',q===k?'true':'false');b.classList.toggle('rel',n.rel.indexOf(q)>-1)});
-  info.innerHTML='<p><b>'+T(n)+' · '+T(n.tag)+'</b></p><p>'+T(n.does)+'</p><p>'+T({en:'Works with: ',zh:'配合：'})+n.rel.map(function(q){return T(N[q])}).join(', ')+'</p><p><a href="'+n.href+'">'+T({en:'Learn it: ',zh:'去学：'})+T(n.go)+' →</a></p>'}
+  info.innerHTML='<p><b>'+T(n)+' · '+T(n.tag)+'</b></p><p>'+T(n.does)+'</p><p>'+T({en:'Works with: ',zh:'配合：'})+n.rel.map(function(q){return T(N[q])}).join(', ')+'</p><p><a href="'+n.href+'">'+T({en:k==='llm'?'Learn it: ':'Deeper reading: ',zh:k==='llm'?'去学：':'进阶阅读：'})+T(n.go)+' →</a></p>'}
  m.querySelectorAll('.nd').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.k)});b.addEventListener('focus',function(){show(b.dataset.k)});
   b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.setProperty('--mx',(e.clientX-r.left)+'px');b.style.setProperty('--my',(e.clientY-r.top)+'px')});
   b.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')show(b.dataset.k)})});
