@@ -580,7 +580,7 @@ html[data-theme=light] .guard .tags i{color:color-mix(in srgb,var(--h) 35%,var(-
       el.onfocus=function(){if(!PIN)showTip(el,S,false)};el.onblur=function(){if(!PIN)hideTip()};
       var go=function(){if(PIN===el.dataset.agent){hideTip()}else showTip(el,S,true)};
       el.onclick=function(ev){ev.stopPropagation();go()};el.onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});
-    if(PIN){var pe=svg.querySelector('[data-agent="'+PIN+'"]');if(pe)showTip(pe,S,true);else hideTip()}}
+    if(PIN&&PIN!=='_note'){var pe=svg.querySelector('[data-agent="'+PIN+'"]');if(pe)showTip(pe,S,true);else hideTip()}}
     // phone version: the same layers as an ordered list
     var L=[['Write','写成课',['src','notes','writer']],['Check','检查',['test','cc','reader','reviewer','prev','scope','ui']],['Publish','发布',['main','live','readers']],['Keep watching','持续巡检',['livecheck','quality','recall','tg','opt','imp','news']]];
     var PLAT={};[[0,['src','opt']],[1,['notes','news']],[2,['writer','reader','reviewer','imp']],[3,['test','cc','main','quality']],[4,['prev','scope','live','livecheck']],[5,['ui','tg','readers','recall']]].forEach(function(c){c[1].forEach(function(k){PLAT[k]=c[0]})});
