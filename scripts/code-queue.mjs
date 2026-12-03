@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The code review queue of the efficiency engineer agent (optimizer.yml): which of the site's own code files it has
+// The code review queue of the efficiency engineer agent (agents.yml): which of the site's own code files it has
 // not read yet. The first pass covers every file, a batch per run; after that only files that changed since they were
 // read come back. No AI, no cost.
 //   node scripts/code-queue.mjs plan --out DIR                     pick this run's batch: DIR/code-brief.md and DIR/code-batch.json
@@ -23,7 +23,7 @@ import { arg } from './lib.mjs';
 const STATE = 'signals/code-review.json';
 export const BUDGET = 120 * 1024; // bytes of code per run: what one run can read with care
 export const MAX_TRIES = 2;
-// Files the efficiency engineer may not change (optimizer.yml guards the same list), so reading them is no use.
+// Files the efficiency engineer may not change (agents.yml guards the same list), so reading them is no use.
 const PROTECTED = /^scripts\/(auto-merge|claude-run|record-status|trace|code-queue)\.mjs$/;
 // Data, not code: long lists that the page check and the count check already verify.
 const DATA = /^assets\/build-concepts\.js$/;

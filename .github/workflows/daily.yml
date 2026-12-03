@@ -1,0 +1,496 @@
+# The scheduled jobs that are not agents that open pull requests, one file (was daily-scan, quality, digest and recall).
+# Each job runs only on its own cron line (or by hand with -f only=<id>).
+name: Daily and weekly jobs (QA scan, quality check, digest, recall)
+on:
+  schedule:
+  - cron: 43 22 * * *
+  - cron: 0 2 * * *
+  - cron: 0 12 * * *
+  - cron: 0 1 * * 0
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Which job to run by hand
+        required: true
+        default: daily-scan
+        type: choice
+        options:
+        - daily-scan
+        - quality
+        - digest
+        - recall
+      pkg:
+        description: Project package to smoke-run (packages/<track>/<name>); empty = today's
+        required: false
+      models:
+        description: Also run the monthly model-name check
+        type: boolean
+        default: false
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: daily-${{ github.event.schedule || inputs.only }}
+  cancel-in-progress: false
+jobs:
+  # Marks the QA engineer agent as working (yellow) on the How it works page while this run goes. Trusted scripts from main only.
+  daily-scan-working:
+    name: working
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '43 22 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'daily-scan') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Show the agent as working
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: run
+        run: "[ -f scripts/record-status.mjs ] && node scripts/record-status.mjs quality || true"
+
+  # Read-only job: runs the scripts of main and installs project requirements in a throwaway environment. No write token here.
+  daily-scan-scan:
+    name: scan
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '43 22 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'daily-scan') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 400   # two days of merges, for the rework count
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Cache the headless browser
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ${{ runner.temp }}/pw
+          key: pw-1.49.1-axe-4.10.2-${{ runner.os }}
+      - name: Install a headless browser
+        continue-on-error: true
+        run: |
+          [ -x "$RUNNER_TEMP/pw/node_modules/.bin/playwright" ] || npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright@1.49.1 axe-core@4.10.2
+          node -e "require(process.argv[1]+'/node_modules/playwright').chromium.launch().then(b=>b.close())" "$RUNNER_TEMP/pw" 2>/dev/null \
+            && echo "Browser from cache" || "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Docs, rework and speed
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
+        run: |
+          node scripts/daily-scan.mjs drift --out daily-out || true
+          node scripts/daily-scan.mjs rework --out daily-out || true
+          node scripts/daily-scan.mjs speed --out daily-out || true
+      - name: What readers did
+        run: node scripts/daily-scan.mjs readers --out daily-out || true
+      - name: Smoke-run one project package
+        env:
+          PKG: ${{ inputs.pkg }}
+        run: |
+          if [ -n "$PKG" ]; then node scripts/daily-scan.mjs smoke --pkg "$PKG" --out daily-out || true
+          else node scripts/daily-scan.mjs smoke --out daily-out || true; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: daily-scan
+          path: daily-out
+          if-no-files-found: ignore
+
+  # Separate job with the write token and trusted scripts from main: the result file, reader ideas and the status log.
+  daily-scan-report:
+    name: report
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '43 22 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'daily-scan') && (!cancelled() && needs.daily-scan-scan.result != 'skipped' && needs.daily-scan-scan.result != 'cancelled') }}
+    needs: [daily-scan-scan, daily-scan-working]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            scripts
+            banned-words.txt
+            tracks.js
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        continue-on-error: true
+        with:
+          name: daily-scan
+          path: daily-out
+      - name: Store the result and hand reader findings to the improvement engineer agent
+        id: report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/daily-scan.mjs report --out daily-out
+      - name: Record status for the How it works page
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCAN: ${{ needs.daily-scan-scan.result }}
+          STATE_IN: ${{ steps.report.outputs.state }}
+          SUMMARY_IN: ${{ steps.report.outputs.summary }}
+        run: |
+          STATE="${STATE_IN:-fail}"; SUMMARY="Daily scan: ${SUMMARY_IN:-it could not finish.}"
+          [ "$SCAN" = success ] || { STATE=fail; SUMMARY="The daily scan could not finish."; }
+          # The weekly check's open issue must not be hidden by a clean daily scan.
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search '"Quality check" in:title' --json number,title --jq '[.[]|select(.title=="Quality check")][0].number // empty' 2>/dev/null || true)
+          if [ -n "$n" ] && [ "$STATE" = ok ]; then STATE=flag; SUMMARY="$SUMMARY The weekly Quality check issue is still open."; fi
+          STATE="$STATE" SUMMARY="$SUMMARY" node scripts/record-status.mjs quality
+          echo "state=$STATE" >> "$GITHUB_OUTPUT"
+      - name: Tell TX on Telegram (only when the scan itself broke)
+        if: ${{ needs.daily-scan-scan.result != 'success' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          { echo "🔎 QA engineer agent: the daily scan could not finish"; echo; echo "Run: $RUN"; } | node scripts/notify-telegram.mjs
+
+  # Marks the quality check as working (yellow) on the How it works page while this run goes. Trusted scripts from main only.
+  quality-working:
+    name: working
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Show the agent as working
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: run
+        run: "[ -f scripts/record-status.mjs ] && node scripts/record-status.mjs quality || true"
+
+  # Read-only job: it runs the scripts of the checked-out commit and writes no token-bearing step.
+  quality-check:
+    name: check
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      state: ${{ steps.run.outputs.state }}
+      summary: ${{ steps.run.outputs.summary }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Cache the headless browser
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ${{ runner.temp }}/pw
+          key: pw-1.49.1-axe-4.10.2-${{ runner.os }}
+      - name: Install a headless browser and axe-core
+        run: |
+          [ -x "$RUNNER_TEMP/pw/node_modules/.bin/playwright" ] || npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright@1.49.1 axe-core@4.10.2
+          # A cache hit already holds the browser; only install it (and its system libraries) when it cannot start.
+          node -e "require(process.argv[1]+'/node_modules/playwright').chromium.launch().then(b=>b.close())" "$RUNNER_TEMP/pw" 2>/dev/null \
+            && echo "Browser from cache" || "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run the checks
+        id: run
+        env:
+          PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
+          AXE_DIR: ${{ runner.temp }}/pw
+        run: |
+          mkdir -p quality-out
+          set +e
+          node scripts/check-code.mjs > quality-out/code.txt 2>&1
+          node scripts/check-links.mjs --out quality-out; links=$?
+          node scripts/check-a11y.mjs --out quality-out; a11y=$?
+          set -e
+          code=0
+          [ "$links" = 1 ] || [ "$a11y" = 1 ] && code=1
+          [ "$links" -ge 2 ] || [ "$a11y" -ge 2 ] && code=2
+          # The code check is a note, never a gate: its findings go into the issue but do not fail the run by themselves.
+          node -e '
+            const fs=require("fs"),rd=f=>{try{return JSON.parse(fs.readFileSync("quality-out/"+f,"utf8"))}catch{return null}};
+            const l=rd("links.json"),a=rd("a11y.json"),c=fs.existsSync("quality-out/code.txt")?fs.readFileSync("quality-out/code.txt","utf8").trim().split("\n").pop():"";
+            console.log("summary="+[a?a.summary:"Accessibility check did not finish.",l?l.summary:"Link check did not finish.",c].join(" ").replace(/\n/g," "));
+          ' >> "$GITHUB_OUTPUT" || echo "summary=The quality check could not finish." >> "$GITHUB_OUTPUT"
+          if [ "$code" = 0 ]; then echo "state=ok" >> "$GITHUB_OUTPUT"; elif [ "$code" = 1 ]; then echo "state=flag" >> "$GITHUB_OUTPUT"; else echo "state=fail" >> "$GITHUB_OUTPUT"; fi
+          [ "$code" -le 1 ]
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() }}
+        with:
+          name: quality
+          path: quality-out
+          if-no-files-found: ignore
+
+  # Separate job with the write token and trusted scripts from main: the issue and the Telegram message.
+  quality-report:
+    name: report
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') && (!cancelled() && needs.quality-check.result != 'skipped' && needs.quality-check.result != 'cancelled') }}
+    needs: [quality-check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        continue-on-error: true
+        with:
+          name: quality
+          path: quality-out
+      - name: Open, update or close the Quality check issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: ${{ needs.quality-check.outputs.state || 'fail' }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "The quality check found problems. Run: $RUN"; echo
+            for f in a11y links; do [ -f "quality-out/$f.md" ] && { sed 's/^# /### /; s/^## /#### /' "quality-out/$f.md"; echo; }; done
+            if [ -f quality-out/code.txt ] && grep -q '^✗' quality-out/code.txt; then
+              echo "### Code boxes (a note, not a gate)"; grep '^✗' quality-out/code.txt | head -30 | sed 's/^✗ /- /'; tail -1 quality-out/code.txt; echo
+            fi
+            [ "$STATE" = fail ] && echo "The check itself could not finish, so some results may be missing. See the run logs."
+          } > body.md
+          # GitHub caps an issue body at 65536 characters.
+          head -c 60000 body.md > body-cut.md
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search '"Quality check" in:title' --json number,title --jq '[.[]|select(.title=="Quality check")][0].number // empty')
+          if [ "$STATE" = ok ]; then
+            [ -n "$n" ] && gh issue close "$n" -R "$GITHUB_REPOSITORY" --comment "The latest quality check is clean. $RUN" || echo "Clean run, nothing open."
+          elif [ -n "$n" ]; then
+            gh issue edit "$n" -R "$GITHUB_REPOSITORY" --body-file body-cut.md
+            gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body "Checked again, still failing. $RUN"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "Quality check" --body-file body-cut.md
+          fi
+      - name: Tell TX on Telegram
+        if: ${{ needs.quality-check.outputs.state != 'ok' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SUMMARY: ${{ needs.quality-check.outputs.summary }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          { echo "🔎 QA engineer agent: the weekly check found problems"; echo; echo "$SUMMARY"; echo; echo "Details are in the open Quality check issue. Run: $RUN"; } | node scripts/notify-telegram.mjs
+
+  # Separate job: the write token for the status log never shares a job with the checked-out commit.
+  quality-record:
+    name: record
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') && (!cancelled() && needs.quality-check.result != 'skipped' && needs.quality-check.result != 'cancelled') }}
+    needs: [quality-check, quality-report, quality-working]
+    # A cancelled run records nothing, so it never shows as a failure on the How it works page.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            scripts
+            banned-words.txt
+          persist-credentials: false
+      - name: Record status for the Ecosystem page
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: ${{ needs.quality-check.outputs.state || 'fail' }}
+          SUMMARY: ${{ needs.quality-check.outputs.summary || 'The quality check could not finish.' }}
+        run: node scripts/record-status.mjs quality
+
+  digest-digest:
+    name: digest
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 12 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'digest') }}
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+            banned-words.txt
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Send the digest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/digest.mjs
+
+  # Marks the recall agent as working (yellow) on the How it works page while this run goes. Trusted scripts from main only.
+  recall-working:
+    name: working
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 1 * * 0' || github.event_name == 'workflow_dispatch' && inputs.only == 'recall') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Show the agent as working
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: run
+        run: "[ -f scripts/record-status.mjs ] && node scripts/record-status.mjs recall || true"
+
+  # Read-only job: Claude never shares a job with a write token or the Telegram secrets.
+  recall-think:
+    name: think
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 1 * * 0' || github.event_name == 'workflow_dispatch' && inputs.only == 'recall') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Pick the lessons due for review and the gaps
+        run: mkdir -p /tmp/out && node scripts/recall.mjs plan --out /tmp/out/plan.json
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Write recall questions with Claude
+        continue-on-error: true
+        env:
+          # Prefer TX's Claude subscription (CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`); the API key is only a fallback.
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then unset ANTHROPIC_API_KEY; echo "Auth: Claude subscription"; else unset CLAUDE_CODE_OAUTH_TOKEN; echo "Auth: API key (no CLAUDE_CODE_OAUTH_TOKEN secret)"; fi
+          files=$(node -e 'console.log(require("/tmp/out/plan.json").due.map(l=>l.file).join(" "))')
+          [ -z "$files" ] && { echo "No lessons due."; exit 0; }
+          cat > /tmp/recall-prompt.md <<PROMPT
+          You help TX remember what they learned. TX wrote these lessons some time ago: $files
+          Read each lesson (English parts only; skip the .zh text). For each, write two short recall questions
+          that test the main idea, the way a friend would quiz you: one "why" or "when" question and one
+          "what happens if" or "which would you pick" question. Each answer is one plain sentence.
+          Use the lesson's own story and words. Never name a platform, program or instructor.
+          Your final answer must be only one JSON object, nothing before or after it, exactly like:
+          {"lessons":[{"file":"agentic-ai/01-example.html","qs":[{"q":"...","a":"..."},{"q":"...","a":"..."}]}]}
+          PROMPT
+          curl -fsS -o /tmp/claude-run.mjs "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/scripts/claude-run.mjs" && CC="node /tmp/claude-run.mjs recall" || CC=claude
+          $CC --model haiku --exclude-dynamic-system-prompt-sections -p "$(cat /tmp/recall-prompt.md)" --max-turns 20 --allowedTools "Read" --output-format text > /tmp/out/claude.txt || true
+          tail -5 /tmp/out/claude.txt
+          node -e 'const fs=require("fs"),t=fs.readFileSync("/tmp/out/claude.txt","utf8"),v=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));if(!Array.isArray(v.lessons))throw 0;fs.writeFileSync("/tmp/out/questions.json",JSON.stringify(v))' \
+            && echo "Questions saved." || echo "::warning::No readable questions; the message goes out without them."
+      - name: Monthly check for outdated model names (first Sunday, or asked for)
+        if: ${{ inputs.models || (github.event_name == 'schedule' && github.event.schedule == '0 1 * * 0') }}
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FORCE: ${{ inputs.models && '1' || '' }}
+        run: |
+          [ -n "$FORCE" ] || [ "$(date -u +%d)" -le 7 ] || { echo "Not the first Sunday of the month."; exit 0; }
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then unset ANTHROPIC_API_KEY; else unset CLAUDE_CODE_OAUTH_TOKEN; fi
+          node scripts/recall.mjs models --out /tmp/out/models.json
+          cat > /tmp/models-prompt.md <<PROMPT
+          TX's lessons use these AI model names in code (name -> lessons): $(cat /tmp/out/models.json)
+          Today is $(date -u +%F). For each name, check with a web search whether that exact model id is still offered
+          by its provider. List only the ones that are retired, deprecated or clearly replaced by a newer model of the
+          same family and size, with the id to use instead. Skip any you cannot confirm. Never invent ids.
+          Your final answer must be only one JSON object, nothing before or after it, exactly like:
+          {"stale":[{"model":"old-id","use":"new-id","why":"one short plain sentence","files":["agentic-ai/03-example.html"]}]}
+          PROMPT
+          curl -fsS -o /tmp/claude-run.mjs "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/scripts/claude-run.mjs" && CC="node /tmp/claude-run.mjs recall" || CC=claude
+          $CC --model haiku --exclude-dynamic-system-prompt-sections -p "$(cat /tmp/models-prompt.md)" --max-turns 15 --allowedTools "WebSearch" --output-format text > /tmp/out/models-claude.txt || true
+          tail -5 /tmp/out/models-claude.txt
+          node -e 'const fs=require("fs"),t=fs.readFileSync("/tmp/out/models-claude.txt","utf8"),v=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));if(!Array.isArray(v.stale))throw 0;fs.writeFileSync("/tmp/out/stale.json",JSON.stringify(v))' \
+            && echo "Model check saved." || echo "::warning::No readable model check this month."
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: recall
+          path: /tmp/out/
+  # Send job: only trusted scripts from main; the questions are passed as data and escaped.
+  recall-send:
+    name: send
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 1 * * 0' || github.event_name == 'workflow_dispatch' && inputs.only == 'recall') && (!cancelled() && needs.recall-think.result != 'cancelled') }}
+    needs: [recall-think, recall-working]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            scripts
+            banned-words.txt
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        continue-on-error: true
+        with:
+          name: recall
+          path: /tmp/out
+      - name: Record what the agent used (tokens and estimated cost)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: "[ -f scripts/trace.mjs ] && node scripts/trace.mjs push recall /tmp/out || true"
+      - name: Send the weekly review
+        id: send
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          test -s /tmp/out/plan.json || { echo "state=fail" >> "$GITHUB_OUTPUT"; node scripts/notify-telegram.mjs "⚠️ The recall agent could not pick this week's lessons."; exit 1; }
+          node scripts/recall.mjs message --plan /tmp/out/plan.json --questions /tmp/out/questions.json --stale /tmp/out/stale.json > /tmp/msg.html
+          cat /tmp/msg.html
+          node --input-type=module -e 'import {readFileSync} from "fs"; import {telegram, scrub} from "./scripts/lib.mjs"; await telegram(scrub(readFileSync("/tmp/msg.html","utf8")), {html:true})'
+          n=$(node -e 'const p=require("/tmp/out/plan.json");console.log(p.due.map(l=>l.title.en).join(", "))')
+          q=$([ -s /tmp/out/questions.json ] && echo " with questions" || echo "")
+          { echo "state=ok"; echo "summary=Sent the weekly review$q: $n."; } >> "$GITHUB_OUTPUT"
+      - name: Record status for the Ecosystem page
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: ${{ steps.send.outputs.state || 'fail' }}
+          SUMMARY: ${{ steps.send.outputs.summary || 'Could not send the weekly review.' }}
+        run: node scripts/record-status.mjs recall
+

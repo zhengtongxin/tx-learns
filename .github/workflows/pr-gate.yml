@@ -1,37 +1,202 @@
-# Backend engineer agent (the reviewer): Claude reviews the facts and the code (does every code sample run?) of a pull request into main against STYLE.md and CLAUDE.md and posts one comment.
-# Every change gets this one review before it can be merged: its verdict is the "Reviewer" status on the exact
-# commit it read, and that status is a required check (.github/rulesets/main.json).
-#   On a lesson's own pull request (a writer/ branch; started by the reader agent once it is done) it also fixes
-#   what it flagged, in lesson files only, as one commit on that pull request, marks that commit too, and tells TX on
-#   Telegram that the lesson is ready to approve. One round: if the branch already has a reviewer fix, it only comments.
-#   On any other pull request (scripts, workflows, pages) it runs when the PR opens or gets a new commit, and only
-#   comments. Telegram for those only on ⚠️ or a failed run.
-#   Three things keep it from reading the same change again and again: a draft pull request is not reviewed until it is
-#   marked ready; a change that touches no lesson, project package, script (the shared site scripts included), workflow or API function is read by Haiku
-#   instead of Sonnet; and after a ✅, later commits are reviewed on their own (only what is new since that ✅).
-# Claude runs in a read-only job; a separate job with trusted scripts from main does the writing.
-name: Backend engineer (review)
+# Everything that runs on a pull request into main, one file (was copy-check, evals and review).
+# Job names (copy-check) and the Reviewer status are unchanged, so the ruleset still matches.
+# scope-guard.yml stays separate: it also runs on label and description edits, and a skipped job here would show as a skipped copy-check.
+# Started by hand or by an agent: gh workflow run pr-gate.yml -f only=<copy-check|review|evals> [-f pr=N]
+name: PR gate (copy check, review, evals)
 on:
   pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+    - main
+    types:
+    - opened
+    - synchronize
+    - reopened
+    - ready_for_review
   workflow_dispatch:
     inputs:
+      only:
+        description: Which job to run by hand
+        required: true
+        default: review
+        type: choice
+        options:
+        - review
+        - copy-check
+        - evals
       pr:
         description: Pull request number to review
-        required: true
+        required: false
+      llm:
+        description: Also run the reviewer judgement cases with Claude (costs a few cents)
+        type: boolean
+        default: false
+        required: false
 permissions:
   contents: read
-  pull-requests: read
 concurrency:
-  group: review-${{ github.event.pull_request.number || inputs.pr }}
-  cancel-in-progress: true
+  group: pr-gate-${{ github.event.pull_request.number || inputs.pr || github.ref }}-${{ github.event_name == 'pull_request' && 'pr' || inputs.only }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || inputs.only != 'copy-check' }}
 jobs:
+  # Marks the copy-check as working (yellow) on the How it works page while this run goes. Trusted scripts from main only.
+  copy-check-working:
+    name: working
+    if: >-
+      ${{ (github.event_name == 'pull_request' && contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) || github.event_name == 'workflow_dispatch' && inputs.only == 'copy-check') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Show the agent as working
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: run
+        run: "[ -f scripts/record-status.mjs ] && node scripts/record-status.mjs copy-check || true"
+
+  copy-check-copy-check:
+    name: copy-check
+    if: >-
+      ${{ (github.event_name == 'pull_request' && contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) || github.event_name == 'workflow_dispatch' && inputs.only == 'copy-check') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    outputs:
+      line: ${{ steps.result.outputs.line }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Scan served files
+        run: node scripts/check-copy.mjs | tee copy-check.txt; exit ${PIPESTATUS[0]}
+      - name: Check lesson counts and tags
+        if: success() || failure()
+        run: "[ -f scripts/check-counts.mjs ] || { echo 'No count check on this branch yet.' > counts.txt; exit 0; }; node scripts/check-counts.mjs | tee counts.txt; exit ${PIPESTATUS[0]}"
+      - name: Security check (secrets, unsafe links, unsafe workflow lines)
+        if: success() || failure()
+        run: "[ -f scripts/check-security.mjs ] || { echo 'No security check on this branch yet.' > security.txt; exit 0; }; node scripts/check-security.mjs | tee security.txt; exit ${PIPESTATUS[0]}"
+      - name: Check pages (lang, title, previews, alt text, headings, EN/中文 twins)
+        if: success() || failure()
+        run: "[ -f scripts/check-pages.mjs ] || { echo 'No page check on this branch yet.' > pages.txt; exit 0; }; node scripts/check-pages.mjs | tee pages.txt; exit ${PIPESTATUS[0]}"
+      - name: Cache the headless browser
+        if: (success() || failure()) && github.event_name == 'pull_request'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ${{ runner.temp }}/pw
+          key: pw-1.49.1-${{ runner.os }}
+      - name: Phone fit (changed pages only; content wider than a 390px phone or a popup off the side blocks the merge)
+        if: (success() || failure()) && github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin main >/dev/null 2>&1 || true
+          changed=$(git diff --name-only origin/main HEAD 2>/dev/null || true)
+          pages=$(echo "$changed" | grep -E '\.html$' | grep -vE '^(inbox/|scripts/|\.github/)|_template\.html$|^404\.html$' | while read -r f; do if [ -f "$f" ]; then echo "$f"; fi; done)
+          # Shared layout files change every page: test a small sample (home, How it works, glossary, each track's page and first lesson) instead of all of them.
+          if echo "$changed" | grep -qE '^assets/(site|teach)\.(css|js)$|^tracks\.js$'; then
+            pages="index.html ecosystem.html glossary.html about.html $(for d in $(ls -d */ | tr -d /); do if [ -f "$d/lessons.js" ]; then echo "$d/index.html"; ls "$d" | grep -E '^[0-9]+.*\.html$' | sort | head -1 | sed "s#^#$d/#"; fi; done)"
+          fi
+          pages=$(echo $pages | tr ' ' '\n' | sort -u | head -12 | xargs)
+          if [ -z "$pages" ]; then echo "No served page changed: nothing to fit-check." | tee fit.txt; exit 0; fi
+          { { [ -x "$RUNNER_TEMP/pw/node_modules/.bin/playwright" ] || npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright@1.49.1 >/dev/null; } \
+            && { node -e "require(process.argv[1]+'/node_modules/playwright').chromium.launch().then(b=>b.close())" "$RUNNER_TEMP/pw" 2>/dev/null || "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium >/dev/null; }; } \
+            || { echo "::notice::The browser could not be installed, so the phone fit was skipped on this run."; exit 0; }
+          PLAYWRIGHT_DIR="$RUNNER_TEMP/pw" node scripts/ui-check.mjs --fit --out "$RUNNER_TEMP/fit" --pages "$pages" | tee fit.txt; exit ${PIPESTATUS[0]}
+      - name: Shared script tests (only when assets/site.js changed)
+        if: (success() || failure()) && github.event_name == 'pull_request'
+        run: |
+          [ -f scripts/test-site.mjs ] || exit 0
+          git diff --name-only origin/main HEAD 2>/dev/null | grep -qE '^assets/site\.js$|^scripts/test-site\.mjs$' || { echo "The shared site script did not change."; exit 0; }
+          [ -x "$RUNNER_TEMP/pw/node_modules/.bin/playwright" ] || { echo "::notice::No browser on this run, so the shared script tests were skipped."; exit 0; }
+          PLAYWRIGHT_DIR="$RUNNER_TEMP/pw" node scripts/test-site.mjs | tee site-tests.txt; code=${PIPESTATUS[0]}
+          # 2 means the tests could not start (no browser): a notice, not a failed check.
+          if [ "$code" = 2 ]; then echo "::notice::The shared script tests could not start on this run."; exit 0; fi
+          exit "$code"
+      - name: Tell TX on Telegram
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WHERE: ${{ github.event.pull_request.html_url || format('{0}/{1}/commit/{2}', github.server_url, github.repository, github.sha) }}
+        run: |
+          { echo "🛡️ Cybersecurity engineer agent: the copy and security check failed on ${GITHUB_REF_NAME}"; echo "$WHERE"; echo; cat copy-check.txt security.txt counts.txt pages.txt fit.txt site-tests.txt 2>/dev/null | head -c 3000; } \
+            | node scripts/notify-telegram.mjs
+      - name: Pass the result to the status job
+        id: result
+        if: always()
+        run: echo "line=$(tail -1 copy-check.txt 2>/dev/null) $(tail -1 counts.txt 2>/dev/null) $(tail -1 pages.txt 2>/dev/null)" >> "$GITHUB_OUTPUT"
+  # Separate job: the write token never runs alongside branch code.
+  copy-check-record:
+    name: record
+    if: >-
+      ${{ (github.event_name == 'pull_request' && contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) || github.event_name == 'workflow_dispatch' && inputs.only == 'copy-check') && (!cancelled() && needs.copy-check-copy-check.result != 'cancelled') }}
+    needs: [copy-check-copy-check, copy-check-working]
+    # A cancelled run records nothing; a newer run reports.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Record status for the Ecosystem page
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: ${{ needs.copy-check-copy-check.result == 'success' && 'ok' || 'flag' }}
+          SUMMARY: "On ${{ github.head_ref || github.ref_name }}: ${{ needs.copy-check-copy-check.outputs.line }}"
+          LINK: ${{ github.event.pull_request.html_url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+        run: "[ -f scripts/record-status.mjs ] && node scripts/record-status.mjs copy-check || echo \"No record script on the default branch yet.\""
+      - name: Let auto-merge look at it (only when copy-check and Reviewer are both green on this commit)
+        if: ${{ !cancelled() && needs.copy-check-copy-check.result == 'success' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          rev=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status?per_page=100" --jq '[.statuses[]|select(.context=="Reviewer")][0].state // "none"' 2>/dev/null || echo none)
+          if [ "$rev" = success ]; then gh workflow run auto-merge.yml --ref main -R "$GITHUB_REPOSITORY" || echo "Auto-merge picks it up on its 30-minute run."
+          else echo "Reviewer is $rev on $SHA: the review starts auto-merge when it is green. A red check is reported by auto-merge's 30-minute run."; fi
+
+  evals-evals:
+    name: evals
+    if: >-
+      ${{ (github.event_name == 'pull_request' && contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) || github.event_name == 'workflow_dispatch' && inputs.only == 'evals') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Check cases
+        if: ${{ !inputs.llm }}
+        run: node scripts/run-evals.mjs
+      - name: Install Claude Code
+        if: ${{ inputs.llm }}
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Check cases and reviewer judgement
+        if: ${{ inputs.llm }}
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then unset ANTHROPIC_API_KEY; else unset CLAUDE_CODE_OAUTH_TOKEN; fi
+          node scripts/run-evals.mjs --llm
+
   # Marks the reviewer as working (yellow) on the How it works page while this run goes. Trusted scripts from main only.
-  working:
+  review-working:
+    name: working
+    if: >-
+      ${{ (github.event_name == 'pull_request' && contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) || github.event_name == 'workflow_dispatch' && inputs.only == 'review') && (!(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'writer/') || github.event.pull_request.draft))) }}
     # A lesson's own pull request (writer/ branch) is reviewed only after the reader, which starts this workflow by hand; opening it must not start a second, earlier review.
     # A draft is still being worked on: it is reviewed once, when it is marked ready (the ready_for_review event).
-    if: ${{ !(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'writer/') || github.event.pull_request.draft)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -65,9 +230,14 @@ jobs:
           [ -n "$SHA" ] || SHA=$(gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)
           gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=pending -f context=Reviewer -f description="Backend engineer agent is reading…" -f target_url="$RUN" > /dev/null || true
 
-  review:
+  review-review:
+    name: review
+    if: >-
+      ${{ (github.event_name == 'pull_request' && contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) || github.event_name == 'workflow_dispatch' && inputs.only == 'review') && (!(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'writer/') || github.event.pull_request.draft))) }}
+    permissions:
+      contents: read
+      pull-requests: read
     # A lesson's own pull request (writer/ branch) is reviewed only after the reader, which starts this workflow by hand; opening it must not start a second, earlier review.
-    if: ${{ !(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'writer/') || github.event.pull_request.draft)) }}
     runs-on: ubuntu-latest
     outputs:
       base: ${{ steps.info.outputs.base }}
@@ -248,9 +418,11 @@ jobs:
 
   # Write job: only trusted scripts from the default branch run here, never files Claude could have touched.
   # A review cancelled by a newer run of the same PR stays quiet: the newer run reports.
-  share:
-    needs: [review, working]
-    if: ${{ !cancelled() && needs.review.result != 'cancelled' && needs.review.result != 'skipped' && !(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'writer/') || github.event.pull_request.draft)) }}
+  review-share:
+    name: share
+    if: >-
+      ${{ (github.event_name == 'pull_request' && contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action) || github.event_name == 'workflow_dispatch' && inputs.only == 'review') && (!cancelled() && needs.review-review.result != 'cancelled' && needs.review-review.result != 'skipped' && !(github.event_name == 'pull_request' && (startsWith(github.head_ref, 'writer/') || github.event.pull_request.draft))) }}
+    needs: [review-review, review-working]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -260,11 +432,11 @@ jobs:
       statuses: write
     env:
       PR: ${{ github.event.pull_request.number || inputs.pr }}
-      BASE: ${{ needs.review.outputs.base }}
-      HEAD: ${{ needs.review.outputs.head }}
-      SHA: ${{ needs.review.outputs.sha }}
-      FIX: ${{ needs.review.outputs.fix }}
-      TITLE: ${{ needs.review.outputs.title }}
+      BASE: ${{ needs.review-review.outputs.base }}
+      HEAD: ${{ needs.review-review.outputs.head }}
+      SHA: ${{ needs.review-review.outputs.sha }}
+      FIX: ${{ needs.review-review.outputs.fix }}
+      TITLE: ${{ needs.review-review.outputs.title }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       URL: ${{ github.server_url }}/${{ github.repository }}/pull/${{ github.event.pull_request.number || inputs.pr }}
       T: trusted/scripts
@@ -279,9 +451,9 @@ jobs:
             banned-words.txt
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        if: needs.review.outputs.fix == '1'
+        if: needs.review-review.outputs.fix == '1'
         with:
-          ref: ${{ needs.review.outputs.sha }}
+          ref: ${{ needs.review-review.outputs.sha }}
           path: work
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -327,7 +499,7 @@ jobs:
               git -c "http.https://github.com/.extraheader=$auth" push origin "HEAD:refs/heads/$HEAD"
               pushed=$(git rev-parse HEAD)
               { echo; echo "I added these fixes to this pull request as one commit (\"Reviewer: fixes from the review\"). Revert it if you disagree."; } >> /tmp/c.md
-              gh workflow run copy-check.yml --ref "$HEAD" -R "$GITHUB_REPOSITORY" || echo "::warning::Could not start the copy check."
+              gh workflow run pr-gate.yml -f only=copy-check --ref "$HEAD" -R "$GITHUB_REPOSITORY" || echo "::warning::Could not start the copy check."
             fi
             cd ..
           fi
@@ -381,3 +553,4 @@ jobs:
           cc=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[]|select(.name=="copy-check")]|sort_by(.started_at)|last|.conclusion // "none"' 2>/dev/null || echo none)
           if [ "$cc" = success ]; then gh workflow run auto-merge.yml --ref main -R "$GITHUB_REPOSITORY" || echo "Auto-merge picks it up on its 30-minute run."
           else echo "copy-check is $cc on $SHA: its own run starts auto-merge when it is green."; fi
+
