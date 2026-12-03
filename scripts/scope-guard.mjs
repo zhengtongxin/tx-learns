@@ -226,7 +226,7 @@ async function post() {
     const st = (await gh('GET', `/commits/${res.sha}/status?per_page=100`)).statuses || [];
     const rev = st.find(x => x.context === 'Reviewer');
     if (rev && rev.state === 'failure' && rev.description?.startsWith('Scope guard:'))
-      await gh('POST', '/actions/workflows/review.yml/dispatches', { ref: 'main', inputs: { pr: String(pr) } }).catch(e => console.log(`::warning::${e.message}`));
+      await gh('POST', '/actions/workflows/pr-gate.yml/dispatches', { ref: 'main', inputs: { only: 'review', pr: String(pr) } }).catch(e => console.log(`::warning::${e.message}`));
   }
   // Labels by area, so a pull request shows which part of the site it changes.
   try {

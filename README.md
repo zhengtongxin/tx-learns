@@ -56,7 +56,7 @@ Agents run as GitHub Actions workflows in `.github/workflows/`. The "How it work
 2. Every pull request gets the same checks: copy check (scrubber, security, counts, pages and the phone fit), a backend review that sets the required `Reviewer` status, and a scope guard that compares what the diff does with what the description says.
 3. Auto-merge merges a pull request once `copy-check` and `Reviewer` are green on its newest commit. The UI check and live check run after the merge.
 4. If a merge breaks the live site, the live check agent opens a `Rollback:` pull request that puts `main` back.
-5. Every day the QA engineer agent's scan (`daily-scan.yml`) reads what readers did, smoke-runs one project package, checks the docs, a speed budget and reworked files. Lessons readers marked unclear go to the improvement engineer agent.
+5. Every day the QA engineer agent's scan (`daily.yml`, daily-scan job) reads what readers did, smoke-runs one project package, checks the docs, a speed budget and reworked files. Lessons readers marked unclear go to the improvement engineer agent.
 6. Telegram gets one digest a day and an instant message only for a failure, a rollback or a stuck pull request.
 
 Pull requests that change auto-merge itself (`auto-merge.yml`, `scripts/auto-merge.mjs`, the ruleset in `.github/rulesets/`) wait for the owner to merge them. Everything else merges by itself.

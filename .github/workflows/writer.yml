@@ -301,7 +301,7 @@ jobs:
           gh pr edit "$url" --add-assignee "${{ github.repository_owner }}" || true
           echo "url=$url" >> "$GITHUB_OUTPUT"
           # With MERGE_TOKEN the pull request starts its own checks; without it, start the required copy check by hand.
-          [ "$HAS_MERGE_TOKEN" = true ] || gh workflow run copy-check.yml --ref "$branch" -R "$GITHUB_REPOSITORY" || echo "::warning::Could not start the copy check."
+          [ "$HAS_MERGE_TOKEN" = true ] || gh workflow run pr-gate.yml -f only=copy-check --ref "$branch" -R "$GITHUB_REPOSITORY" || echo "::warning::Could not start the copy check."
       # Quiet on success: the reviewer agent messages TX once the lessons are read, reviewed and ready to approve.
       - name: Tell TX on Telegram
         if: ${{ failure() || needs.write.result == 'failure' }}

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Who each lesson is for: a short brief the intern agent (reader.yml) reads before it scores a lesson.
+// Who each lesson is for: a short brief the intern agent (preview.yml) reads before it scores a lesson.
 // A beginner lesson is judged by a complete newcomer. An intermediate or advanced lesson is judged by the reader it
 // is written for: someone who already knows what the easier levels teach. Without this, an advanced lesson always
 // scores low, and the number says more about the lesson's level than about its writing.

@@ -1,0 +1,664 @@
+# The scheduled agents, one file (was improver, news, optimizer and sync-branches).
+# Each job runs only on its own cron line (sync-branches also after every push to main), or by hand with -f only=<id>.
+# The Fix now button on the How it works page opens this file's Run workflow form (improver is the first choice).
+name: Agents that open pull requests or ideas (improver, news, optimizer) and branch sync
+on:
+  push:
+    branches:
+    - main
+  schedule:
+  - cron: 41 3,9,15,21 * * *
+  - cron: 17 1 * * *
+  - cron: 23 */6 * * *
+  - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Which job to run by hand
+        required: true
+        default: improver
+        type: choice
+        options:
+        - improver
+        - news
+        - optimizer
+        - sync-branches
+      dry_run:
+        description: Pick the item and prepare the change without opening a pull request
+        required: false
+        type: boolean
+        default: false
+      now:
+        description: Fix now - ignore the 7-day wait for an item that was tried recently (the "Fix now" button on the How it works page opens this form)
+        required: false
+        type: boolean
+        default: true
+      logic:
+        description: Run the logic check now - "today" for the flow whose turn it is, or one flow by name
+        required: false
+        type: choice
+        default: ''
+        options:
+        - ''
+        - today
+        - path
+        - coach
+        - signals
+        - claims
+permissions:
+  contents: read
+concurrency:
+  group: agents-${{ github.event.schedule || inputs.only || github.event_name }}
+  cancel-in-progress: false
+jobs:
+  # Marks the improver as working (yellow) on the How it works page. Trusted scripts from main only.
+  improver-working:
+    name: working
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '41 3,9,15,21 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'improver') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Show the agent as working
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: run
+        run: "[ -f scripts/record-status.mjs ] && node scripts/record-status.mjs improver || true"
+
+  improver-improve:
+    name: improve
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '41 3,9,15,21 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'improver') }}
+    needs: improver-working
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    outputs:
+      pr: ${{ steps.finish.outputs.pr }}
+      state: ${{ steps.finish.outputs.state }}
+      summary: ${{ steps.finish.outputs.summary }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Is one of my pull requests still open?
+        id: open
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          n=$(gh pr list -R "$GITHUB_REPOSITORY" --state open --json headRefName --jq '[.[]|select(.headRefName|startswith("improver/"))]|length')
+          echo "open=$n" >> "$GITHUB_OUTPUT"; echo "Open improver pull requests: $n"
+      - name: Does a role need to scout for ideas? (no AI)
+        id: scout
+        if: steps.open.outputs.open == '0'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/scout.mjs plan --out /tmp/scout
+      - name: Install Claude Code for the scout
+        if: steps.scout.outputs.scout == 'true'
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Scout one file for improvements (read-only)
+        if: steps.scout.outputs.scout == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: |
+          set -o pipefail
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then unset ANTHROPIC_API_KEY; else unset CLAUDE_CODE_OAUTH_TOKEN; fi
+          mkdir -p /tmp/out
+          curl -fsS -o /tmp/claude-run.mjs "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/scripts/claude-run.mjs" && CC="node /tmp/claude-run.mjs improver" || CC=claude
+          TRACE_STEP=scout $CC --model haiku --exclude-dynamic-system-prompt-sections -p "$(cat /tmp/scout/prompt.md)" --max-turns 10 \
+            --allowedTools "Read,Glob,Grep,Bash(node scripts/rag.mjs:*)" --output-format text > /tmp/scout/answer.txt || true
+          cat /tmp/scout/answer.txt | tail -20
+          if [ "$DRY_RUN" = true ]; then echo "Dry run: ideas not stored."; else node scripts/scout.mjs add /tmp/scout/answer.txt /tmp/scout/plan.json; fi
+      - name: Pick the one thing worth fixing (no AI)
+        id: brief
+        if: steps.open.outputs.open == '0'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMPROVER_NOW: ${{ inputs.now && '1' || '0' }}
+        run: node scripts/signals.mjs brief --out /tmp/improver
+      - name: Install Claude Code
+        if: steps.brief.outputs.actionable == 'true' && steps.scout.outputs.scout != 'true'
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Remember that this item was tried
+        if: steps.brief.outputs.actionable == 'true' && !inputs.dry_run
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEY: ${{ steps.brief.outputs.key }}
+        run: node scripts/signals.mjs attempt "$KEY" || true
+      - name: Make the one fix
+        if: steps.brief.outputs.actionable == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FILES: ${{ steps.brief.outputs.files }}
+        run: |
+          set -o pipefail
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then unset ANTHROPIC_API_KEY; echo "Auth: Claude subscription"; else unset CLAUDE_CODE_OAUTH_TOKEN; echo "Auth: API key (no CLAUDE_CODE_OAUTH_TOKEN secret)"; fi
+          { cat <<'PROMPT'
+          You are the improvement agent for TX Learns, a bilingual (EN/中文), static, no-build learning site for people new to AI.
+          Other agents already found a problem that hurts readers. Fix exactly that one problem, as small as possible.
+
+          Rules:
+          1. Read CLAUDE.md and STYLE.md first. Keep the story, the voice, the structure, EN and 中文 in step (every .en has its .zh).
+          2. Change only the files listed below. Never edit workflows, scripts, CLAUDE.md, STYLE.md, banned-words.txt, packages/ or lessons.js.
+          3. Do not add features, dependencies or rewrites. If the problem is not real on closer reading, or you cannot fix it safely, change nothing.
+          4. Run `node scripts/check-copy.mjs`, `node scripts/check-counts.mjs`, `node scripts/check-pages.mjs --fix` and `node scripts/check-security.mjs`; fix anything they report.
+          5. Do not run git and do not open a pull request; the workflow does that.
+          6. Write /tmp/improver-summary.md: first line a short pull-request title, then "Problem:", "Change:" (list exactly what you changed, file by file, in plain words) and "Check:". The reviewer compares this text with the code, so it must say everything you changed and nothing more.
+
+          PROMPT
+            cat /tmp/improver/brief.md; } > /tmp/improver-prompt.md
+          curl -fsS -o /tmp/claude-run.mjs "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/scripts/claude-run.mjs" && CC="node /tmp/claude-run.mjs improver" || CC=claude
+          $CC --model sonnet --exclude-dynamic-system-prompt-sections -p "$(cat /tmp/improver-prompt.md)" --max-turns 30 \
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(node scripts/check-copy.mjs:*),Bash(node scripts/check-counts.mjs:*),Bash(node scripts/check-pages.mjs:*),Bash(node scripts/check-security.mjs:*)" \
+            --output-format text | tail -30
+      - name: Guard and open the pull request
+        id: finish
+        env:
+          # MERGE_TOKEN (TX's token) opens the pull request, so the checks start without waiting for someone to approve a bot's workflow run.
+          GH_TOKEN: ${{ secrets.MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+          HAS_MERGE_TOKEN: ${{ secrets.MERGE_TOKEN != '' }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          ACTIONABLE: ${{ steps.brief.outputs.actionable }}
+          ALLOWED: ${{ steps.brief.outputs.files }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/out
+          if [ "$ACTIONABLE" != true ]; then
+            echo "state=ok" >> "$GITHUB_OUTPUT"; echo "pr=" >> "$GITHUB_OUTPUT"
+            if [ "${{ steps.open.outputs.open }}" != 0 ]; then echo "summary=Waiting: one of my pull requests is still open." >> "$GITHUB_OUTPUT"; else echo "summary=Nothing to fix: no open quality problem, no low-scored lesson and no idea waiting." >> "$GITHUB_OUTPUT"; fi
+            exit 0
+          fi
+          { git diff --name-only; git ls-files --others --exclude-standard; } | sort -u > /tmp/changed.txt
+          # Only the listed files, plus what check-pages --fix generates.
+          bad=$(node -e 'const ok=new Set(process.env.ALLOWED.split(" "));const gen=/^(sitemap\.xml|tracks-index\.js|vercel\.json|assets\/related\.json|[a-z0-9-]+\/index\.html)$/;console.log(require("fs").readFileSync("/tmp/changed.txt","utf8").split("\n").filter(f=>f&&!ok.has(f)&&!gen.test(f)).join("\n"))')
+          if [ -n "$bad" ]; then echo "The improver changed files it was not given:"; echo "$bad"; exit 1; fi
+          if [ ! -s /tmp/changed.txt ]; then
+            echo "state=ok" >> "$GITHUB_OUTPUT"; echo "pr=" >> "$GITHUB_OUTPUT"
+            echo "summary=Looked at the problem and changed nothing: it was not real or not safe to fix." >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          test -s /tmp/improver-summary.md || { echo "No summary written."; exit 1; }
+          git add -A
+          node scripts/check-copy.mjs; node scripts/check-counts.mjs; node scripts/check-pages.mjs; node scripts/check-security.mjs
+          if [ "$DRY_RUN" = true ]; then
+            echo "state=ok" >> "$GITHUB_OUTPUT"; echo "pr=" >> "$GITHUB_OUTPUT"
+            echo "summary=Prepared a fix in dry-run mode; no pull request was opened." >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          branch="improver/${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "TX Learns improvement agent"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -m "Improve: one fix from what the agents found" -m "Made by the improvement agent (Claude); see the pull request for what and why."
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=$auth" push -u origin "$branch"
+          title=$(head -1 /tmp/improver-summary.md | sed 's/^#* *//' | cut -c1-70)
+          [ -n "$title" ] || title="Improve: one fix from what the agents found"
+          { cat /tmp/improver-summary.md; echo; echo "---"; echo "Found by the quality check or the intern agent, fixed by the improvement agent. The scope guard compares this description with the code, the backend engineer agent reviews it, and auto-merge and the live rollback apply as usual."; } > /tmp/pr-body.md
+          url=$(gh pr create --base main --head "$branch" --title "$title" --body-file /tmp/pr-body.md)
+          pr=${url##*/}
+          gh pr edit "$url" --add-assignee "${{ github.repository_owner }}" || true
+          # With MERGE_TOKEN the pull request starts its own checks and review; without it, start them by hand.
+          if [ "$HAS_MERGE_TOKEN" != true ]; then
+            gh workflow run pr-gate.yml -f only=copy-check --ref "$branch" -R "$GITHUB_REPOSITORY" || echo "::warning::Could not start the copy check."
+            gh workflow run pr-gate.yml -f only=review -R "$GITHUB_REPOSITORY" -f pr="$pr" || echo "::warning::Could not start the backend engineer review."
+          fi
+          echo "pr=$url" >> "$GITHUB_OUTPUT"; echo "state=ok" >> "$GITHUB_OUTPUT"
+          echo "summary=Opened one small fix in pull request #$pr." >> "$GITHUB_OUTPUT"
+      - name: Record what the agent used
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: "[ -f scripts/trace.mjs ] && node scripts/trace.mjs push improver /tmp/out || true"
+      - name: Tell TX on Telegram when it cannot finish
+        if: ${{ failure() }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node scripts/notify-telegram.mjs "⚠️ The improvement engineer agent could not finish safely. Logs: $RUN"
+      - name: Record status for the Ecosystem page
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: ${{ steps.finish.outputs.state || 'fail' }}
+          SUMMARY: ${{ steps.finish.outputs.summary || 'Could not finish a safe fix.' }}
+          LINK: ${{ steps.finish.outputs.pr }}
+        run: node scripts/record-status.mjs improver
+
+  news-working:
+    name: working
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '17 1 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'news') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Show the agent as working
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: run
+        run: "[ -f scripts/record-status.mjs ] && node scripts/record-status.mjs news || true"
+
+  news-news:
+    name: news
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '17 1 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'news') }}
+    needs: news-working
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      summary: ${{ steps.result.outputs.summary }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Read the feeds and match new items to lessons (no AI)
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/news.mjs plan --out /tmp/news
+      - name: Install Claude Code
+        if: steps.plan.outputs.news == 'true'
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Judge the items (Haiku, no tools)
+        if: steps.plan.outputs.news == 'true'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -o pipefail
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then unset ANTHROPIC_API_KEY; else unset CLAUDE_CODE_OAUTH_TOKEN; fi
+          mkdir -p /tmp/out
+          curl -fsS -o /tmp/claude-run.mjs "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/scripts/claude-run.mjs" && CC="node /tmp/claude-run.mjs news" || CC=claude
+          TRACE_STEP=news $CC --model haiku --exclude-dynamic-system-prompt-sections -p "$(cat /tmp/news/prompt.md)" --max-turns 2 \
+            --tools "" --output-format text > /tmp/news/answer.txt
+          tail -20 /tmp/news/answer.txt
+      - name: Keep the ideas and remember what was read
+        id: result
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PLANNED: ${{ steps.plan.outputs.news }}
+          PLAN_SUMMARY: ${{ steps.plan.outputs.summary }}
+        run: |
+          if [ "$PLANNED" = true ]; then node scripts/news.mjs add /tmp/news/answer.txt /tmp/news/plan.json | tee /tmp/news/add.txt
+          else echo "summary=$PLAN_SUMMARY" >> "$GITHUB_OUTPUT"; fi
+      - name: Record what the agent used
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: "[ -f scripts/trace.mjs ] && node scripts/trace.mjs push news /tmp/out || true"
+      - name: Tell TX on Telegram when it cannot finish
+        if: ${{ failure() }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node scripts/notify-telegram.mjs "⚠️ The news agent could not finish. Logs: $RUN"
+      - name: Record status for the Ecosystem page
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: ${{ job.status == 'success' && 'ok' || 'fail' }}
+          SUMMARY: ${{ steps.result.outputs.summary || 'Could not finish reading the news.' }}
+        run: node scripts/record-status.mjs news
+
+  # Marks the optimizer as working (yellow) on the How it works page. Trusted scripts from main only.
+  optimizer-working:
+    name: working
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '23 */6 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'optimizer') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Show the agent as working
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: run
+        run: "[ -f scripts/record-status.mjs ] && node scripts/record-status.mjs optimizer || true"
+
+  optimizer-improve:
+    name: improve
+    if: >-
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '23 */6 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'optimizer') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    outputs:
+      pr: ${{ steps.finish.outputs.pr }}
+      state: ${{ steps.finish.outputs.state }}
+      summary: ${{ steps.finish.outputs.summary }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Measure the repository
+        run: node scripts/efficiency-report.mjs --out /tmp/efficiency-report.md
+      # The queue script runs from a copy taken before Claude edits anything, so the agent cannot change what gets remembered.
+      - name: Pick the code to review
+        id: queue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          LOGIC: ${{ inputs.logic }}
+        run: |
+          mkdir -p /tmp/trusted && cp scripts/code-queue.mjs scripts/signals.mjs scripts/lib.mjs /tmp/trusted/
+          node /tmp/trusted/code-queue.mjs plan --out /tmp || echo "review=false" >> "$GITHUB_OUTPUT"
+          # logic: the 12:23 UTC run of every day (or a manual run that asks for it) checks that the parts of the site agree with
+          #   each other, one flow a day in rotation (scripts/logic-brief.mjs); code that waits is read by the next run.
+          # review: code waits to be read. efficiency: nothing waits, and it is the weekly slot or a manual run. idle: nothing to do, no AI.
+          case "$LOGIC" in today|path|coach|signals|claims) ;; *) LOGIC= ;; esac
+          hour=$(date -u +%H)
+          if [ -n "$LOGIC" ] || { [ "$EVENT" = schedule ] && [ "$hour" -ge 12 ] && [ "$hour" -lt 18 ]; }; then
+            pick=; case "$LOGIC" in path|coach|signals|claims) pick="--flow $LOGIC" ;; esac
+            flow=$(node scripts/logic-brief.mjs $pick --out /tmp | sed -n 's/^flow=//p') || flow=
+          fi
+          if [ -n "${flow:-}" ] && [ -s /tmp/logic-brief.md ]; then mode=logic; rm -f /tmp/code-brief.md; echo "flow=$flow" >> "$GITHUB_OUTPUT"
+          elif [ -s /tmp/code-brief.md ]; then mode=review
+          elif [ "$EVENT" = workflow_dispatch ] || { [ "$(date -u +%u)" = 1 ] && [ "$(date -u +%H)" -lt 6 ]; }; then mode=efficiency
+          else mode=idle; fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"; echo "Mode: $mode"
+      - name: Install Claude Code
+        if: ${{ steps.queue.outputs.mode != 'idle' }}
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Find and make one focused improvement
+        id: agent
+        if: ${{ steps.queue.outputs.mode != 'idle' }}
+        env:
+          # Prefer TX's Claude subscription (CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`); the API key is only a fallback.
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TRACE_STEP: ${{ steps.queue.outputs.mode }}
+        run: |
+          set -o pipefail
+          if [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]; then unset ANTHROPIC_API_KEY; echo "Auth: Claude subscription"; else unset CLAUDE_CODE_OAUTH_TOKEN; echo "Auth: API key (no CLAUDE_CODE_OAUTH_TOKEN secret)"; fi
+          cat > /tmp/optimizer-prompt.md <<'PROMPT'
+          You are the efficiency engineer for TX Learns, a bilingual (EN/中文), static, no-build learning site.
+          Your job is continuous improvement: reduce transferred bytes, request count, blocking work, duplicated source,
+          CI time, noisy failures and silent-failure risk without changing what learners receive.
+
+          Read /tmp/efficiency-report.md first, then inspect the smallest relevant part of the repository. Choose at most
+          ONE coherent improvement that is safe to prove with the existing checks. Prefer a quick root-cause fix over a
+          broad refactor. If no change is both worthwhile and safe, change nothing and say why.
+
+          Rules:
+          1. Read CLAUDE.md and STYLE.md first. Preserve the bilingual behavior, stories, lesson ordering, progress
+             storage, SEO, accessibility, links, project packages and deployment on Vercel.
+          2. Do not edit lesson prose, project starter/reference code, `packages/**`, `banned-words.txt`, `CLAUDE.md`,
+             `STYLE.md`, `.github/**`, `scripts/auto-merge.mjs`, `scripts/claude-run.mjs`, `scripts/record-status.mjs`,
+             `scripts/trace.mjs` or `scripts/code-queue.mjs`.
+          3. Keep source changes small: at most six non-generated source files. Generated HTML/list/cache-version updates
+             made by `node scripts/check-pages.mjs --fix` may accompany them.
+          4. Make the benefit measurable. State the before and after bytes, request count, blocking operations, repeated
+             source count, CI work or failure mode in `/tmp/optimizer-summary.md`.
+          5. Do not add a framework, package manager, dependency or build step unless the repository already uses it.
+          6. Run `node scripts/check-copy.mjs`, `node scripts/check-counts.mjs`,
+             `node scripts/check-pages.mjs --fix`, `node scripts/check-security.mjs` and fix regressions.
+          7. Use `Edit` and `Write` only inside the checkout, plus `Write` for `/tmp/optimizer-summary.md`.
+             Do not run git, do not commit and do not open a pull request; the workflow does that.
+
+          `/tmp/optimizer-summary.md` must begin with one short pull-request title line, then:
+          - Problem: the wasted work or failure mode.
+          - Change: what you changed and why this is the root cause.
+          - Measure: a concrete before/after comparison.
+          - Check: which deterministic checks passed.
+          PROMPT
+          if [ -s /tmp/code-brief.md ]; then
+          cat >> /tmp/optimizer-prompt.md <<'PROMPT'
+
+          THIS RUN IS A CODE REVIEW. It replaces the search for an efficiency improvement above; the rules above still apply.
+          Read /tmp/code-brief.md, then read every file it lists in full, start to end. Look for real defects only:
+          a wrong result for some input, a failure that is swallowed or unhandled, state that goes out of step, a name
+          reused for two things, a check or test that can pass or fail by timing, dead code nothing calls, the same
+          logic written twice. Do not restyle, rename or reformat working code, and do not "modernise" it.
+          - Fix what you can prove, in the listed files (plus their test file under `scripts/` when a case belongs there).
+            Several small fixes in one pull request are fine when they are all in the listed files.
+          - For each fix, name the concrete input or situation that went wrong before. If you cannot name one, leave it.
+          - When the file has a test (`scripts/run-evals.mjs`, the asserts at the top of `scripts/test-coach.mjs`), add a
+            case that fails before your fix. You may run `node scripts/run-evals.mjs`.
+          - Finding nothing is a good result: change nothing and say which files you read.
+          In `/tmp/optimizer-summary.md`, "Measure" becomes the before/after behaviour of each fix (the input and what
+          happened), and the title line starts with "Code review:".
+          PROMPT
+          fi
+          if [ -s /tmp/logic-brief.md ]; then
+          cat >> /tmp/optimizer-prompt.md <<'PROMPT'
+
+          THIS RUN IS A LOGIC CHECK. It replaces the search for an efficiency improvement above; the rules above still apply.
+          A code review asks whether one file does what it says. You ask whether the parts agree with each other and
+          whether the rules still fit what really happens. Read /tmp/logic-brief.md: it names today's flow, the question,
+          the files to read in full, and facts a script gathered. Then walk the flow end to end as one concrete case
+          (one learner, one answer, one lesson, one pull request) and write down where two parts disagree.
+          A finding is real only if you can state it as: "<this part> says or does X, <that part> says or does Y, so for
+          <this concrete case> the outcome is wrong, and here is the wrong outcome." Taste, naming, wording you would
+          have chosen differently and "could be more flexible" are not findings.
+          - Fix the ONE finding that matters most to a learner or wastes the most work, at its root, in the files of this
+            flow (plus a test file under `scripts/` when a case belongs there). Change the smaller side: when a sentence
+            and the code disagree, decide which one is the promise before you touch either.
+          - Add a test case that fails before your fix wherever the flow has a test (`scripts/test-site.mjs`, the asserts
+            at the top of `scripts/test-coach.mjs`, `scripts/run-evals.mjs`, `scripts/check-counts.mjs` for a rule about
+            `tracks.js`). You may run `node scripts/run-evals.mjs`.
+          - Never change a number just because the data moved a little: a rule number changes only when the brief's
+            data shows the rule is not doing its job (a line nearly everything or nothing passes, a queue that cannot empty).
+          - Do not undo a decision CLAUDE.md records as TX's own (what was removed on purpose, what is frozen). Do not
+            edit `ecosystem.html`. A finding that needs `.github/`, `CLAUDE.md` or a decision from TX is not yours to fix:
+            list it under "Needs TX" in the summary, one line each, with the concrete case.
+          - Finding nothing is a good and common result: change nothing and say which case you walked.
+          In `/tmp/optimizer-summary.md` the title line starts with "Logic:", "Problem" is the two parts that disagree
+          and the concrete case, "Measure" is the outcome of that case before and after, and a last section "Needs TX"
+          holds what you could not fix (or "Needs TX: nothing").
+          PROMPT
+          fi
+          curl -fsS -o /tmp/claude-run.mjs "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/scripts/claude-run.mjs" && CC="node /tmp/claude-run.mjs optimizer" || CC=claude
+          $CC --model sonnet --exclude-dynamic-system-prompt-sections -p "$(cat /tmp/optimizer-prompt.md)" --max-turns 40 \
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(node scripts/run-evals.mjs:*),Bash(node scripts/check-copy.mjs:*),Bash(node scripts/check-counts.mjs:*),Bash(node scripts/check-pages.mjs:*),Bash(node scripts/check-security.mjs:*)" \
+            --output-format text | tail -40
+      - name: Guard and verify the change
+        id: finish
+        env:
+          # MERGE_TOKEN (TX's token) opens the pull request, so the checks start without waiting for someone to approve a bot's workflow run.
+          GH_TOKEN: ${{ secrets.MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+          HAS_MERGE_TOKEN: ${{ secrets.MERGE_TOKEN != '' }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          REVIEW: ${{ steps.queue.outputs.review }}
+          REVIEW_COUNT: ${{ steps.queue.outputs.count }}
+          REVIEW_LEFT: ${{ steps.queue.outputs.left }}
+          MODE: ${{ steps.queue.outputs.mode }}
+          FLOW: ${{ steps.queue.outputs.flow }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/out
+          if [ "$MODE" = idle ]; then
+            echo "state=ok" >> "$GITHUB_OUTPUT"
+            echo "summary=No code changed since it was last reviewed, so nothing ran. The efficiency check runs on Mondays." >> "$GITHUB_OUTPUT"
+            echo "pr=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          note=""
+          if [ "$MODE" = review ] && [ "$REVIEW" = true ]; then note=" Code review: read ${REVIEW_COUNT} code file(s), ${REVIEW_LEFT} still waiting."; fi
+          if [ "$MODE" = logic ]; then
+            case "$FLOW" in path|coach|signals|claims) ;; *) FLOW=unknown ;; esac
+            note=" Logic check of the ${FLOW} flow."
+            # What it could not fix itself reaches TX through the status line and the daily digest (first lines only, plain characters).
+            needs=$(sed -n '/Needs TX/,$p' /tmp/optimizer-summary.md 2>/dev/null | tr '\n' ' ' | tr -cd 'A-Za-z0-9 .,:;()/_-' | cut -c1-240)
+            case "$needs" in ''|*"Needs TX: nothing"*) ;; *) note="$note $needs" ;; esac
+          fi
+          test -s /tmp/optimizer-summary.md || echo "Efficiency improvement with no written summary." > /tmp/optimizer-summary.md
+          {
+            git diff --name-only
+            git ls-files --others --exclude-standard
+          } | sort -u > /tmp/changed.txt
+          if grep -Eq '^(\.github/|packages/|CLAUDE\.md$|STYLE\.md$|banned-words\.txt$|scripts/(auto-merge|claude-run|record-status|trace|code-queue)\.mjs$)' /tmp/changed.txt; then
+            echo "The optimizer touched a protected file:"; grep -E '^(\.github/|packages/|CLAUDE\.md$|STYLE\.md$|banned-words\.txt$|scripts/(auto-merge|claude-run|record-status|trace|code-queue)\.mjs$)' /tmp/changed.txt; exit 1
+          fi
+          grep -Ev '^(sitemap\.xml|tracks-index\.js|vercel\.json|[^/]+\.html|[^/]+/index\.html|[^/]+/[0-9][0-9]-[^/]*\.html|[^/]+/packages\.js)$' /tmp/changed.txt > /tmp/source-changed.txt || true
+          if [ "$(wc -l < /tmp/source-changed.txt)" -gt 6 ]; then
+            echo "The optimizer changed more than six non-generated source files:"; cat /tmp/source-changed.txt; exit 1
+          fi
+          git add -A
+          node scripts/check-copy.mjs | tee /tmp/copy-check.txt
+          node scripts/check-counts.mjs
+          node scripts/check-pages.mjs --fix
+          node scripts/check-security.mjs
+          git add -A
+          {
+            git diff HEAD --name-only
+            git ls-files --others --exclude-standard
+          } | sort -u > /tmp/changed-final.txt
+          if [ "$DRY_RUN" = true ]; then
+            echo "state=ok" >> "$GITHUB_OUTPUT"
+            echo "summary=Prepared a measured efficiency change in dry-run mode; no pull request was opened.$note" >> "$GITHUB_OUTPUT"
+            echo "pr=" >> "$GITHUB_OUTPUT"
+            echo "Dry run; leaving without a pull request."
+            exit 0
+          fi
+          if [ ! -s /tmp/source-changed.txt ] && [ ! -s /tmp/changed-final.txt ]; then
+            echo "state=ok" >> "$GITHUB_OUTPUT"
+            echo "summary=Found no safe improvement worth changing this run.$note" >> "$GITHUB_OUTPUT"
+            echo "pr=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          branch="optimizer/${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "TX Learns efficiency engineer"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git commit -m "Efficiency: focused site improvement" -m "Made by the efficiency engineer agent (Claude); see the pull request for before/after measurements."
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=$auth" push -u origin "$branch"
+          title=$(head -1 /tmp/optimizer-summary.md | sed 's/^#* *//' | cut -c1-70)
+          [ -n "$title" ] || title="Efficiency: focused site improvement"
+          {
+            cat /tmp/optimizer-summary.md
+            echo
+            echo "---"
+            echo "Automated guardrails: the change is limited to source files and generated page metadata, and copy, count, page and security checks pass. The backend engineer agent reviews it next; the preview UI check and live rollback still apply."
+          } > /tmp/pr-body.md
+          url=$(gh pr create --base main --head "$branch" --title "$title" --body-file /tmp/pr-body.md)
+          pr=${url##*/}
+          gh pr edit "$url" --add-assignee "${{ github.repository_owner }}" || true
+          # With MERGE_TOKEN the pull request starts its own checks and review; without it, start them by hand.
+          if [ "$HAS_MERGE_TOKEN" != true ]; then
+            gh workflow run pr-gate.yml -f only=copy-check --ref "$branch" -R "$GITHUB_REPOSITORY" || echo "::warning::Could not start the copy check."
+            gh workflow run pr-gate.yml -f only=review -R "$GITHUB_REPOSITORY" -f pr="$pr" || echo "::warning::Could not start the backend engineer review."
+          fi
+          echo "pr=$url" >> "$GITHUB_OUTPUT"
+          echo "state=ok" >> "$GITHUB_OUTPUT"
+          echo "summary=Opened one focused improvement in pull request #$pr.$note" >> "$GITHUB_OUTPUT"
+      # Read files leave the queue once Claude has finished with them. A run whose change failed the guard counts a try
+      # (two tries, then the batch is let go); a run where Claude itself could not run remembers nothing, so the batch comes back.
+      - name: Remember which code was reviewed
+        if: ${{ !cancelled() && steps.queue.outputs.mode == 'review' && steps.queue.outputs.review == 'true' && steps.agent.outcome == 'success' && inputs.dry_run != true }}
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTCOME: ${{ steps.finish.outcome }}
+        run: |
+          if [ "$OUTCOME" = success ]; then node /tmp/trusted/code-queue.mjs done --batch /tmp/code-batch.json
+          else node /tmp/trusted/code-queue.mjs done --batch /tmp/code-batch.json --failed; fi
+      - name: Record what the agent used
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: "[ -f scripts/trace.mjs ] && node scripts/trace.mjs push optimizer /tmp/out || true"
+      - name: Tell TX on Telegram when it cannot finish
+        if: ${{ failure() }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node scripts/notify-telegram.mjs "⚠️ The efficiency engineer agent could not finish safely. Logs: $RUN"
+      - name: Record status for the Ecosystem page
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: ${{ steps.finish.outputs.state || 'fail' }}
+          SUMMARY: ${{ steps.finish.outputs.summary || 'Could not finish a safe efficiency improvement.' }}
+          LINK: ${{ steps.finish.outputs.pr }}
+        run: node scripts/record-status.mjs optimizer
+
+  sync-branches-sync:
+    name: sync
+    if: >-
+      ${{ (github.event_name == 'push' || github.event_name == 'schedule' && github.event.schedule == '*/30 * * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'sync-branches') }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+      - name: Merge main into conflicting lesson branches
+        env:
+          MERGE_TOKEN: ${{ secrets.MERGE_TOKEN }}
+        run: |
+          [ -n "$MERGE_TOKEN" ] || { echo "No MERGE_TOKEN: nothing to do."; exit 0; }
+          export GH_TOKEN="$MERGE_TOKEN"
+          # GitHub works out "has a conflict" lazily after a merge, so look twice.
+          sleep 20
+          list() { gh pr list --state open --limit 100 --json headRefName,mergeStateStatus,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository==false and .mergeStateStatus=="DIRTY" and (.headRefName|test("^(writer|improver)/"))) | .headRefName'; }
+          branches=$(list); [ -z "$branches" ] && { sleep 30; branches=$(list); }
+          [ -z "$branches" ] && { echo "No conflicting lesson branches."; exit 0; }
+          cp scripts/sync-branch.mjs /tmp/sync-branch.mjs
+          for b in $branches; do
+            echo "== $b"
+            git checkout -q -f main
+            # Node never sees the token: it runs only main's scripts on the branch's files.
+            if env -u MERGE_TOKEN -u GH_TOKEN node /tmp/sync-branch.mjs "$b"; then
+              if [ "$(git rev-parse sync-work)" != "$(git rev-parse "origin/$b")" ]; then
+                git push "https://x-access-token:${MERGE_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "sync-work:refs/heads/$b" || echo "::warning::Could not push $b"
+              fi
+            fi
+          done
+
