@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How TX Learns works</title>
 <meta name="description" content="My learning notes, turned into lessons by AI: checked and reviewed before going live, watched afterwards, and rolled back automatically if a merge breaks the site."><meta property="og:title" content="How TX Learns works"><meta property="og:description" content="My learning notes, turned into lessons by AI: checked and reviewed before going live, watched afterwards, and rolled back automatically if a merge breaks the site."><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/ecosystem.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
-<link rel="canonical" href="https://tx-learns.vercel.app/ecosystem.html"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="stylesheet" href="assets/site.css?v=a7fdaefc">
+<link rel="canonical" href="https://tx-learns.vercel.app/ecosystem.html"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="stylesheet" href="assets/site.css?v=f4e3bbc5">
 <style>
 :root{--mono:ui-monospace,"SF Mono",SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace}
 .eco{--edge:color-mix(in srgb,var(--fg) 46%,transparent);--edge2:color-mix(in srgb,var(--fg) 26%,transparent);--box:color-mix(in srgb,var(--fg) 22%,transparent)}
@@ -337,7 +337,7 @@ html[data-theme=light] .guard .tags i{color:color-mix(in srgb,var(--h) 35%,var(-
 </section>
 </main>
 <div class="tip" id="tip" role="tooltip"></div>
-<script src="tracks.js?v=15767edd"></script><script src="assets/build-concepts.js?v=c5ce02a0"></script><script src="assets/site.js?v=5deea3d4"></script>
+<script src="tracks.js?v=15767edd"></script><script src="assets/build-concepts.js?v=c5ce02a0"></script><script src="assets/site.js?v=9ed0b285"></script>
 <script>
 (function(){
   function t(en,zh){return '<span class="en">'+en+'</span><span class="zh">'+zh+'</span>'}
@@ -599,8 +599,8 @@ html[data-theme=light] .guard .tags i{color:color-mix(in srgb,var(--h) 35%,var(-
   // Step hover / focus / tap: light up one step in the diagram (or the phone list), dim the rest. Click or Enter pins it, Escape clears.
   (function(){var sys=document.getElementById('system'),steps=sys.querySelectorAll('.flow li'),pinned='';
     function set(n){if(n)sys.setAttribute('data-f',n);else sys.removeAttribute('data-f');
-      steps.forEach(function(l,i){var on=String(i+1)===n;l.classList.toggle('on',on);l.setAttribute('aria-pressed',on&&pinned===n?'true':'false')})}
-    steps.forEach(function(l,i){var n=String(i+1);l.tabIndex=0;l.setAttribute('role','button');l.setAttribute('aria-pressed','false');
+      steps.forEach(function(l,i){var on=String(i+1)===n;l.classList.toggle('on',on);if(on&&pinned===n)l.setAttribute('aria-current','step');else l.removeAttribute('aria-current')})}
+    steps.forEach(function(l,i){var n=String(i+1);l.tabIndex=0;
       l.onmouseenter=function(){if(!pinned)set(n)};l.onmouseleave=function(){if(!pinned)set('')};
       l.onfocus=function(){if(!pinned)set(n)};l.onblur=function(){if(!pinned)set('')};
       var tog=function(){pinned=pinned===n?'':n;set(pinned||n);if(!pinned&&!l.matches(':hover')&&document.activeElement!==l)set('')};
@@ -642,18 +642,13 @@ html[data-theme=light] .guard .tags i{color:color-mix(in srgb,var(--h) 35%,var(-
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')hideTip()});
   document.addEventListener('click',function(ev){var a=ev.target.closest('a[data-attention-jump]');if(!a)return;var id=a.getAttribute('href').slice(1),card=document.getElementById(id);if(!card)return;ev.preventDefault();hideTip();var historyBox=card.closest('.attention-history');if(historyBox)historyBox.open=true;history.replaceState(null,'','#'+id);card.scrollIntoView({block:'start'});var box=card.closest('.attention-box');if(box)box.open=true;var dd=card.querySelector('details');if(dd)dd.open=true;card.focus({preventScroll:true})});
 
-  // Knowledge base line comes from the track's lessons.js, loaded after site.js has set up the page (so it stays a home-level page).
+  // Knowledge base line comes from tracks-index.js (one generated file with every track's counts), not one request per track.
   (function loadTopics(){
-    function run(list){var tp=0,all=0,done=0,i=0;
-      (function next(){var c=list[i++];
-        if(!c){document.getElementById('kb').innerHTML=t('knowledge base: <b>'+tp+'</b> topics · <b>'+done+'</b> of '+all+' lessons live · ','知识库：<b>'+tp+'</b> 个主题 · 已上线 <b>'+done+'</b> / '+all+' 课 · ')+'<a href="tracks.html#topics">'+t('browse →','去看看 →')+'</a>';return}
-        var sc=document.createElement('script');sc.src=c.href.replace(/[^\/]*$/,'')+'lessons.js';
-        sc.onload=sc.onerror=function(){var T=window.TRACK;try{delete window.TRACK}catch(e){window.TRACK=undefined}
-          if(T&&T.topics){tp+=T.topics.length;T.topics.forEach(function(w){all+=w.items.length;done+=w.items.filter(function(x){return x.file}).length})}
-          next()};
-        document.body.appendChild(sc)})()}
-    if(window.TRACKS)return run(window.TRACKS);
-    var ts=document.createElement('script');ts.src='tracks.js';ts.onload=function(){run(window.TRACKS||[])};document.body.appendChild(ts)})();
+    function show(){var X=window.TRACK_INDEX||{},tp=0,all=0,done=0;
+      Object.keys(X).forEach(function(k){tp+=X[k].topics;all+=X[k].total;done+=X[k].files.length});
+      document.getElementById('kb').innerHTML=t('knowledge base: <b>'+tp+'</b> topics · <b>'+done+'</b> of '+all+' lessons live · ','知识库：<b>'+tp+'</b> 个主题 · 已上线 <b>'+done+'</b> / '+all+' 课 · ')+'<a href="tracks.html#topics">'+t('browse →','去看看 →')+'</a>'}
+    if(window.TRACK_INDEX)return show();
+    var sc=document.createElement('script');sc.src='tracks-index.js';sc.onload=sc.onerror=show;document.body.appendChild(sc)})();
 
   // Guardrails: a plain title, one number with its unit, what it stops, what that means, and the agents it covers.
   // Numbers are true to .github/workflows/.
