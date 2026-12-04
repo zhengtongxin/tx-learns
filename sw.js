@@ -6,10 +6,10 @@ self.addEventListener('fetch',function(e){
   var r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==location.origin||u.pathname.indexOf('/api/')===0||u.pathname==='/sw.js')return;
   var page=r.mode==='navigate'||/\.html?$/.test(u.pathname)||u.pathname==='/';
-  if(page){
-    e.respondWith(fetch(r).then(function(res){if(res.ok){var c=res.clone();caches.open(CACHE).then(function(x){x.put(r,c)})}return res}).catch(function(){return caches.match(r).then(function(m){return m||caches.match('/tracks.html')})}));
-    return}
-  e.respondWith(caches.match(r).then(function(m){
-    var net=fetch(r).then(function(res){if(res.ok){var c=res.clone();caches.open(CACHE).then(function(x){x.put(r,c)})}return res}).catch(function(){return m});
-    return m||net}));
+  /* Only a file whose address changes with its content is answered from the cache first: ?v=<hash>, or a vendor file with the version in its name. Everything else is fetched fresh, like pages, so a new page never runs an old script. */
+  var pinned=/[?&]v=[0-9a-f]{6,}/.test(u.search)||u.pathname.indexOf('/coach/vendor/')===0;
+  function keep(res){if(res.status===200){var c=res.clone();caches.open(CACHE).then(function(x){return x.put(r,c)}).catch(function(){})}return res}
+  if(page){e.respondWith(fetch(r).then(keep).catch(function(){return caches.match(r).then(function(m){return m||caches.match('/tracks.html')})}));return}
+  if(!pinned){e.respondWith(fetch(r).then(keep).catch(function(){return caches.match(r).then(function(m){return m||Response.error()})}));return}
+  e.respondWith(caches.match(r).then(function(m){return m||fetch(r).then(keep)}));
 });
