@@ -156,13 +156,11 @@
   if(!Array.isArray(a)||a.length!==2)return null;
   var r=a.map(function(x){return typeof x==='string'&&!x.trim()?-1:resolveAns(x,['','','',''])});
   if(r.some(function(x){return x<0})||r[0]===r[1])return null;return r.sort()};
- /* its reply -> option index 0..3, or -1 when it names none (then the question is kept: only a clear disagreement drops it) */
- L.parseVerify=function(raw){var s=L.stripThink(String(raw||'')).replace(/```(?:json)?/g,''),i=s.indexOf('{'),j=s.lastIndexOf('}'),a;
+ /* its reply -> option index 0..3, or -1 when it names none (then the question is kept: only a clear disagreement drops it). opts are the 4 options: an option's text is matched too, and the article "A" is not the letter. */
+ L.parseVerify=function(raw,opts){var s=L.stripThink(String(raw||'')).replace(/```(?:json)?/g,''),i=s.indexOf('{'),j=s.lastIndexOf('}'),a;
   if(i>-1&&j>i){try{a=JSON.parse(s.slice(i,j+1)).answer}catch(e){}}
-  if(a==null){var m=s.match(/\b([A-D])\b/);a=m?m[1]:null}
-  if(typeof a==='number')return a%1===0&&a>=0&&a<4?a:-1;
-  if(typeof a==='string'){var t=a.trim(),k=t.match(/^\(?([A-Da-d])(?![A-Za-z])/);if(k)return k[1].toUpperCase().charCodeAt(0)-65;if(/^[0-3]$/.test(t))return +t}
-  return -1};
+  if(a==null){var m=s.match(/\b(?:A(?!\s+[a-z])|[B-D])\b/);return m?m[0].charCodeAt(0)-65:-1}
+  return resolveAns(a,Array.isArray(opts)&&opts.length===4?opts:['','','','']);};
  /* Two questions that ask the same thing (the same passage twice, or a model that repeats itself): the words of the stem, or of the stem with its options, overlap by 70% or more. */
  L.similar=function(a,b){function w(t){var m=String(t).toLowerCase().match(/[a-z0-9]{3,}|[\u4e00-\u9fff]+/g)||[],o={};m.forEach(function(x){if(/^[\u4e00-\u9fff]/.test(x)){if(x.length<2)o[x]=1;for(var i=0;i<x.length-1;i++)o[x.slice(i,i+2)]=1}else o[x]=1});return o}
   function j(x,y){var k=Object.keys(x),n=0;k.forEach(function(t){if(y[t])n++});var u=k.length+Object.keys(y).length-n;return u?n/u:0}
