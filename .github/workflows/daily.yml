@@ -3,10 +3,10 @@
 name: Daily and weekly jobs (QA scan, quality check, digest, recall)
 on:
   schedule:
-  - cron: 43 22 * * *
-  - cron: 0 2 * * *
-  - cron: 0 12 * * *
-  - cron: 0 1 * * 0
+  - cron: 44 22 * * *
+  - cron: 1 2 * * *
+  - cron: 1 12 * * *
+  - cron: 1 1 * * 0
   workflow_dispatch:
     inputs:
       only:
@@ -37,7 +37,7 @@ jobs:
   daily-scan-working:
     name: working
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '43 22 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'daily-scan') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '44 22 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'daily-scan') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -57,7 +57,7 @@ jobs:
   daily-scan-scan:
     name: scan
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '43 22 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'daily-scan') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '44 22 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'daily-scan') }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -110,7 +110,7 @@ jobs:
   daily-scan-report:
     name: report
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '43 22 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'daily-scan') && (!cancelled() && needs.daily-scan-scan.result != 'skipped' && needs.daily-scan-scan.result != 'cancelled') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '44 22 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'daily-scan') && (!cancelled() && needs.daily-scan-scan.result != 'skipped' && needs.daily-scan-scan.result != 'cancelled') }}
     needs: [daily-scan-scan, daily-scan-working]
     runs-on: ubuntu-latest
     permissions:
@@ -163,7 +163,7 @@ jobs:
   quality-working:
     name: working
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '1 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -183,7 +183,7 @@ jobs:
   quality-check:
     name: check
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '1 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -246,7 +246,7 @@ jobs:
   quality-report:
     name: report
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') && (!cancelled() && needs.quality-check.result != 'skipped' && needs.quality-check.result != 'cancelled') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '1 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') && (!cancelled() && needs.quality-check.result != 'skipped' && needs.quality-check.result != 'cancelled') }}
     needs: [quality-check]
     runs-on: ubuntu-latest
     permissions:
@@ -302,7 +302,7 @@ jobs:
   quality-record:
     name: record
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') && (!cancelled() && needs.quality-check.result != 'skipped' && needs.quality-check.result != 'cancelled') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '1 2 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'quality') && (!cancelled() && needs.quality-check.result != 'skipped' && needs.quality-check.result != 'cancelled') }}
     needs: [quality-check, quality-report, quality-working]
     # A cancelled run records nothing, so it never shows as a failure on the How it works page.
     runs-on: ubuntu-latest
@@ -326,7 +326,7 @@ jobs:
   digest-digest:
     name: digest
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 12 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'digest') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '1 12 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'digest') }}
     permissions:
       contents: read
       pull-requests: read
@@ -354,7 +354,7 @@ jobs:
   recall-working:
     name: working
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 1 * * 0' || github.event_name == 'workflow_dispatch' && inputs.only == 'recall') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '1 1 * * 0' || github.event_name == 'workflow_dispatch' && inputs.only == 'recall') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -374,7 +374,7 @@ jobs:
   recall-think:
     name: think
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 1 * * 0' || github.event_name == 'workflow_dispatch' && inputs.only == 'recall') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '1 1 * * 0' || github.event_name == 'workflow_dispatch' && inputs.only == 'recall') }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -416,7 +416,7 @@ jobs:
           node -e 'const fs=require("fs"),t=fs.readFileSync("/tmp/out/claude.txt","utf8"),v=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));if(!Array.isArray(v.lessons))throw 0;fs.writeFileSync("/tmp/out/questions.json",JSON.stringify(v))' \
             && echo "Questions saved." || echo "::warning::No readable questions; the message goes out without them."
       - name: Monthly check for outdated model names (first Sunday, or asked for)
-        if: ${{ inputs.models || (github.event_name == 'schedule' && github.event.schedule == '0 1 * * 0') }}
+        if: ${{ inputs.models || (github.event_name == 'schedule' && github.event.schedule == '1 1 * * 0') }}
         continue-on-error: true
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -447,7 +447,7 @@ jobs:
   recall-send:
     name: send
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '0 1 * * 0' || github.event_name == 'workflow_dispatch' && inputs.only == 'recall') && (!cancelled() && needs.recall-think.result != 'cancelled') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '1 1 * * 0' || github.event_name == 'workflow_dispatch' && inputs.only == 'recall') && (!cancelled() && needs.recall-think.result != 'cancelled') }}
     needs: [recall-think, recall-working]
     runs-on: ubuntu-latest
     permissions:

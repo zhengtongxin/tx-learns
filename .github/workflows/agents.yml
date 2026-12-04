@@ -7,10 +7,10 @@ on:
     branches:
     - main
   schedule:
-  - cron: 41 3,9,15,21 * * *
-  - cron: 17 1 * * *
-  - cron: 23 */6 * * *
-  - cron: '*/30 * * * *'
+  - cron: 42 3,9,15,21 * * *
+  - cron: 18 1 * * *
+  - cron: 24 */6 * * *
+  - cron: '1,31 * * * *'
   workflow_dispatch:
     inputs:
       only:
@@ -55,7 +55,7 @@ jobs:
   improver-working:
     name: working
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '41 3,9,15,21 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'improver') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '42 3,9,15,21 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'improver') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -74,7 +74,7 @@ jobs:
   improver-improve:
     name: improve
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '41 3,9,15,21 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'improver') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '42 3,9,15,21 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'improver') }}
     needs: improver-working
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -247,7 +247,7 @@ jobs:
   news-working:
     name: working
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '17 1 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'news') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '18 1 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'news') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -266,7 +266,7 @@ jobs:
   news-news:
     name: news
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '17 1 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'news') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '18 1 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'news') }}
     needs: news-working
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -338,7 +338,7 @@ jobs:
   optimizer-working:
     name: working
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '23 */6 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'optimizer') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '24 */6 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'optimizer') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -357,7 +357,7 @@ jobs:
   optimizer-improve:
     name: improve
     if: >-
-      ${{ (github.event_name == 'schedule' && github.event.schedule == '23 */6 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'optimizer') }}
+      ${{ (github.event_name == 'schedule' && github.event.schedule == '24 */6 * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'optimizer') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -625,7 +625,7 @@ jobs:
   sync-branches-sync:
     name: sync
     if: >-
-      ${{ (github.event_name == 'push' || github.event_name == 'schedule' && github.event.schedule == '*/30 * * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'sync-branches') }}
+      ${{ (github.event_name == 'push' || github.event_name == 'schedule' && github.event.schedule == '1,31 * * * *' || github.event_name == 'workflow_dispatch' && inputs.only == 'sync-branches') }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
