@@ -10,10 +10,16 @@
   function flush(){if(cur&&cur.text.replace(/\s/g,'').length>=60)out.push({loc:word+' '+(cur.a===cur.b?cur.a:cur.a+'–'+cur.b),text:cur.text.trim()});cur=null}
   pages.forEach(function(p){
    var tx=(p.text||'').replace(/[ \t ]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();if(!tx)return;
-   var zh=L.cjkShare(tx)>0.2,goal=zh?400:700,cap=zh?900:1400;
-   while(tx.length>cap){var cut=tx.lastIndexOf('\n',cap);if(cut<cap/2)cut=cap;var head=tx.slice(0,cut);tx=tx.slice(cut);
-    if(cur){cur.text+='\n'+head;cur.b=p.n;flush()}else{cur={a:p.n,b:p.n,text:head};flush()}}
-   if(!cur)cur={a:p.n,b:p.n,text:tx};else{cur.text+='\n'+tx;cur.b=p.n}
+   var zh=L.cjkShare(tx)>0.2,goal=zh?400:700,cap=zh?900:1400,a=p.n,fix=false;
+   function cutAt(t){var c=t.lastIndexOf('\n',cap);if(c<cap/2)c=cap;
+    /* after a fix, a cut never leaves a tail too short to stand alone: the piece is split near its middle instead */
+    if(fix&&t.slice(c).replace(/\s/g,'').length<60){var h=t.length>>1;c=t.lastIndexOf('\n',h);if(c<h/2)c=h}return c}
+   /* a passage still waiting under its goal that this page would take over the cap is closed first; one too short to stand alone goes in front of the page */
+   if(cur&&(cur.text+'\n'+(tx.length>cap?tx.slice(0,cutAt(tx)):tx)).trim().length>cap){fix=true;
+    if(cur.text.replace(/\s/g,'').length>=60)flush();else{tx=cur.text+'\n'+tx;a=cur.a;cur=null}}
+   while(tx.length>cap){var cut=cutAt(tx),head=tx.slice(0,cut);tx=tx.slice(cut);
+    if(cur){cur.text+='\n'+head;cur.b=p.n;flush()}else{cur={a:a,b:p.n,text:head};flush()}a=p.n}
+   if(!cur)cur={a:a,b:p.n,text:tx};else{cur.text+='\n'+tx;cur.b=p.n}
    if(cur.text.length>=goal)flush()});
   flush();return out};
  var STOP=/^(the|and|for|with|that|this|from|are|was|were|will|have|has|not|but|you|your|can|its|into|than|then|they|their)$/;

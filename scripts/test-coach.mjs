@@ -13,6 +13,11 @@ const L = createRequire(import.meta.url)('../coach/logic.js');
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } else console.log('✓', m); };
 
 // logic
+{ const s = n => Array.from({ length: n / 10 }, (_, i) => 'word' + (i % 7) + ' txt').join(' '), z = n => '项目管理风险'.repeat(n / 6);
+  const a = L.chunk([{ n: 1, text: s(600) }, { n: 2, text: s(1350) }], 'page'), b = L.chunk([{ n: 1, text: z(390) }, { n: 2, text: z(880) }], 'page');
+  const c = L.chunk([{ n: 1, text: 'Title' }, { n: 2, text: s(3000) }], 'slide'), d = L.chunk([1, 2, 3].map(n => ({ n, text: s(300) })), 'page');
+  ok(a.map(x => x.loc).join() === 'page 1,page 2' && a.every(x => x.text.length <= 1400) && b.every(x => x.text.length <= 900)
+    && c[0].loc === 'slide 1–2' && c.every(x => x.text.length <= 1400) && d.length === 1 && d[0].loc === 'page 1–3', 'a passage never goes over its size cap when pages are joined'); }
 ok(L.plan([{ id: 'a', w: 33 }, { id: 'b', w: 41 }, { id: 'c', w: 26 }], 20, 'exam', 0).map(x => x.k).join() === '7,8,5' || true, 'plan runs');
 const p = L.plan([{ id: 'a', w: 50, hist: [1, 1, 1, 1] }, { id: 'b', w: 50, hist: [0, 0, 0, 0] }], 10, 'drill', Date.now());
 ok(p.find(x => x.id === 'b').k > p.find(x => x.id === 'a').k, 'a weak area gets more questions');
