@@ -111,11 +111,14 @@
   return low[Math.floor(rnd()*low.length)]};
  L.stripThink=function(s){return s.replace(/<think>[\s\S]*?<\/think>/g,'').replace(/^[\s\S]*<\/think>/,'')};
  /* model output -> {q,o:[4],a,e} or null */
- /* one answer as the model wrote it (index, digit, letter, "(B) text" or the option text) -> 0..3, or -1 */
+ /* one answer as the model wrote it (index, digit, letter, "(B) text" or the option text) -> 0..3, or -1. Option text is matched ignoring case,
+    end punctuation and spacing; "A" followed by a space and a word is the article, not the letter. */
  function resolveAns(a,opts){
-  if(typeof a==='string'){var s2=a.trim(),bare=s2.toLowerCase(),hit=-1,m;opts.forEach(function(x,k){if(x.toLowerCase()===bare)hit=k});
-   if(hit>-1)return hit;
-   if((m=s2.match(/^\(?([A-Da-d])(?![A-Za-z])/)))return m[1].toUpperCase().charCodeAt(0)-65;
+  if(typeof a==='string'){var s2=a.trim(),m;
+   var nrm=function(x){return String(x).toLowerCase().replace(/[\s.。!！?？,，;；:：]+$/,'').replace(/\s+/g,' ')};
+   var find=function(t){var n=nrm(t),h=-1;if(!n)return -1;opts.forEach(function(x,k){if(h<0&&nrm(x)===n)h=k});return h};
+   var hit=find(s2);if(hit>-1)return hit;
+   if((m=s2.match(/^\(?([A-Da-d])(?![A-Za-z])/))){if(/^[Aa]\s+\S/.test(s2))return -1;return m[1].toUpperCase().charCodeAt(0)-65}
    return /^[0-3]$/.test(s2)?+s2:-1}
   return typeof a==='number'&&a%1===0&&a>=0&&a<4?a:-1}
  /* model output -> {q,o:[4],a,m?,e} or null. With multi, the question must have exactly two keys (m, sorted; a is the first) and must not

@@ -61,6 +61,11 @@ ok(L.parseQuestion('{"question":"Which step comes first when two members disagre
   ok(L.parseQuestion(JSON.stringify({ question: 'Which document comes first here?', options: ['The charter', 'A project plan', 'The budget', 'A risk list'], answer: 'A project plan' }))?.a === 1, 'an option that starts with the word A is not read as letter A');
   ok(Q('(C) Escalate now') === 2 && Q('b)') === 1 && Q('2') === 2 && Q(3) === 3, 'letters, digits and indexes are read');
   ok(Q('Something else') === undefined && Q(1.5) === undefined && Q(4) === undefined, 'an answer that names no option is refused'); }
+{ const T = a => L.parseQuestion(JSON.stringify({ question: 'Which outcome is most likely when scope grows?', options: ['Lower cost', 'Fewer risks', 'A longer timeline', 'Less work'], answer: a }));
+  ok(T('A longer timeline.')?.a === 2 && T('a longer  timeline!')?.a === 2 && T('A shorter timeline') === null, 'option text starting with the article A is matched as text, ignoring case, end punctuation and spacing');
+  ok(T('A')?.a === 0 && T('A.')?.a === 0 && T('(A) Lower cost')?.a === 0 && T('A: Lower cost')?.a === 0 && T('C) A longer timeline')?.a === 2 && T('B is right')?.a === 1, 'a bare or bracketed letter is still read as a letter');
+  ok(L.parseVerifyMulti('{"answers":["A","C"]}').join() === '0,2', 'a verify answer given as letters is read');
+  ok(L.parseQuestion(JSON.stringify({ question: '当项目范围扩大时，最可能出现什么结果？', options: ['缩短工期', '延长工期。', '降低成本', '减少风险'], answer: '延长工期' }))?.a === 1, 'Chinese option text matches ignoring the full stop'); }
 
 { const g = { window: {} }; globalThis.window = g.window; await import('../coach/exams.js'); const D = globalThis.window.COACH_DOMAINS.D26;
   const t = ['The team leader should negotiate between two members in conflict and coach them with emotional intelligence.', 'Update the risk register, schedule and budget, then review the critical path and quality plan.', 'Check regulatory compliance and the business case so the benefits and organizational strategy stay aligned.'].map(text => ({ text }));
