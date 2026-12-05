@@ -10,10 +10,16 @@
   function flush(){if(cur&&cur.text.replace(/\s/g,'').length>=60)out.push({loc:word+' '+(cur.a===cur.b?cur.a:cur.a+'–'+cur.b),text:cur.text.trim()});cur=null}
   pages.forEach(function(p){
    var tx=(p.text||'').replace(/[ \t ]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();if(!tx)return;
-   var zh=L.cjkShare(tx)>0.2,goal=zh?400:700,cap=zh?900:1400;
-   while(tx.length>cap){var cut=tx.lastIndexOf('\n',cap);if(cut<cap/2)cut=cap;var head=tx.slice(0,cut);tx=tx.slice(cut);
-    if(cur){cur.text+='\n'+head;cur.b=p.n;flush()}else{cur={a:p.n,b:p.n,text:head};flush()}}
-   if(!cur)cur={a:p.n,b:p.n,text:tx};else{cur.text+='\n'+tx;cur.b=p.n}
+   var zh=L.cjkShare(tx)>0.2,goal=zh?400:700,cap=zh?900:1400,a=p.n,fix=false;
+   function cutAt(t){var c=t.lastIndexOf('\n',cap);if(c<cap/2)c=cap;
+    /* after a fix, a cut never leaves a tail too short to stand alone: the piece is split near its middle instead */
+    if(fix&&t.slice(c).replace(/\s/g,'').length<60){var h=t.length>>1;c=t.lastIndexOf('\n',h);if(c<h/2)c=h}return c}
+   /* a passage still waiting under its goal that this page would take over the cap is closed first; one too short to stand alone goes in front of the page */
+   if(cur&&(cur.text+'\n'+(tx.length>cap?tx.slice(0,cutAt(tx)):tx)).trim().length>cap){fix=true;
+    if(cur.text.replace(/\s/g,'').length>=60)flush();else{tx=cur.text+'\n'+tx;a=cur.a;cur=null}}
+   while(tx.length>cap){var cut=cutAt(tx),head=tx.slice(0,cut);tx=tx.slice(cut);
+    if(cur){cur.text+='\n'+head;cur.b=p.n;flush()}else{cur={a:a,b:p.n,text:head};flush()}a=p.n}
+   if(!cur)cur={a:a,b:p.n,text:tx};else{cur.text+='\n'+tx;cur.b=p.n}
    if(cur.text.length>=goal)flush()});
   flush();return out};
  var STOP=/^(the|and|for|with|that|this|from|are|was|were|will|have|has|not|but|you|your|can|its|into|than|then|they|their)$/;
@@ -105,11 +111,14 @@
   return low[Math.floor(rnd()*low.length)]};
  L.stripThink=function(s){return s.replace(/<think>[\s\S]*?<\/think>/g,'').replace(/^[\s\S]*<\/think>/,'')};
  /* model output -> {q,o:[4],a,e} or null */
- /* one answer as the model wrote it (index, digit, letter, "(B) text" or the option text) -> 0..3, or -1 */
+ /* one answer as the model wrote it (index, digit, letter, "(B) text" or the option text) -> 0..3, or -1. Option text is matched ignoring case,
+    end punctuation and spacing; "A" followed by a space and a word is the article, not the letter. */
  function resolveAns(a,opts){
-  if(typeof a==='string'){var s2=a.trim(),bare=s2.toLowerCase(),hit=-1,m;opts.forEach(function(x,k){if(x.toLowerCase()===bare)hit=k});
-   if(hit>-1)return hit;
-   if((m=s2.match(/^\(?([A-Da-d])(?![A-Za-z])/)))return m[1].toUpperCase().charCodeAt(0)-65;
+  if(typeof a==='string'){var s2=a.trim(),m;
+   var nrm=function(x){return String(x).toLowerCase().replace(/[\s.。!！?？,，;；:：]+$/,'').replace(/\s+/g,' ')};
+   var find=function(t){var n=nrm(t),h=-1;if(!n)return -1;opts.forEach(function(x,k){if(h<0&&nrm(x)===n)h=k});return h};
+   var hit=find(s2);if(hit>-1)return hit;
+   if((m=s2.match(/^\(?([A-Da-d])(?![A-Za-z])/))){if(/^[Aa]\s+\S/.test(s2))return -1;return m[1].toUpperCase().charCodeAt(0)-65}
    return /^[0-3]$/.test(s2)?+s2:-1}
   return typeof a==='number'&&a%1===0&&a>=0&&a<4?a:-1}
  /* model output -> {q,o:[4],a,m?,e} or null. With multi, the question must have exactly two keys (m, sorted; a is the first) and must not
@@ -147,13 +156,11 @@
   if(!Array.isArray(a)||a.length!==2)return null;
   var r=a.map(function(x){return typeof x==='string'&&!x.trim()?-1:resolveAns(x,['','','',''])});
   if(r.some(function(x){return x<0})||r[0]===r[1])return null;return r.sort()};
- /* its reply -> option index 0..3, or -1 when it names none (then the question is kept: only a clear disagreement drops it) */
- L.parseVerify=function(raw){var s=L.stripThink(String(raw||'')).replace(/```(?:json)?/g,''),i=s.indexOf('{'),j=s.lastIndexOf('}'),a;
+ /* its reply -> option index 0..3, or -1 when it names none (then the question is kept: only a clear disagreement drops it). opts are the 4 options: an option's text is matched too, and the article "A" is not the letter. */
+ L.parseVerify=function(raw,opts){var s=L.stripThink(String(raw||'')).replace(/```(?:json)?/g,''),i=s.indexOf('{'),j=s.lastIndexOf('}'),a;
   if(i>-1&&j>i){try{a=JSON.parse(s.slice(i,j+1)).answer}catch(e){}}
-  if(a==null){var m=s.match(/\b([A-D])\b/);a=m?m[1]:null}
-  if(typeof a==='number')return a%1===0&&a>=0&&a<4?a:-1;
-  if(typeof a==='string'){var t=a.trim(),k=t.match(/^\(?([A-Da-d])(?![A-Za-z])/);if(k)return k[1].toUpperCase().charCodeAt(0)-65;if(/^[0-3]$/.test(t))return +t}
-  return -1};
+  if(a==null){var m=s.match(/\b(?:A(?!\s+[a-z])|[B-D])\b/);return m?m[0].charCodeAt(0)-65:-1}
+  return resolveAns(a,Array.isArray(opts)&&opts.length===4?opts:['','','','']);};
  /* Two questions that ask the same thing (the same passage twice, or a model that repeats itself): the words of the stem, or of the stem with its options, overlap by 70% or more. */
  L.similar=function(a,b){function w(t){var m=String(t).toLowerCase().match(/[a-z0-9]{3,}|[\u4e00-\u9fff]+/g)||[],o={};m.forEach(function(x){if(/^[\u4e00-\u9fff]/.test(x)){if(x.length<2)o[x]=1;for(var i=0;i<x.length-1;i++)o[x.slice(i,i+2)]=1}else o[x]=1});return o}
   function j(x,y){var k=Object.keys(x),n=0;k.forEach(function(t){if(y[t])n++});var u=k.length+Object.keys(y).length-n;return u?n/u:0}

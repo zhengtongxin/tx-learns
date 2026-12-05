@@ -3,7 +3,7 @@
   function get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
   function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   function t(o){return '<span class="en">'+o.en+'</span><span class="zh">'+o.zh+'</span>'}
-  function done(){try{return JSON.parse(get(DONE,'{}'))}catch(e){return {}}}
+  function done(){try{var v=JSON.parse(get(DONE,'{}'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
   var LAST='learn-last';
   function jget(k,d){try{var v=JSON.parse(get(k,''));return v==null?d:v}catch(e){return d}}
   var L0=get(KEY,(navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en');if(L0!=='zh')L0='en';

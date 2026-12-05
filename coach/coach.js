@@ -166,7 +166,7 @@ async function pump(){
     if(q&&r.items.concat(S.bank.slice(-30)).some(function(x){return x.chunk===ch.id&&x.lang===pl&&Lg.similar(q,x)})){q=null;r.dup=(r.dup||0)+1}
     if(q){var vr=await ENG.chat(Lg.verifyPrompt({text:ch.text,lang:pl,q:q}),{max:40});
      if(q.m){var vm=Lg.parseVerifyMulti(vr);if(vm&&!Lg.right(q,vm)){q=null;r.dropped=(r.dropped||0)+1}}
-     else{var v=Lg.parseVerify(vr);if(v>-1&&v!==q.a){q=null;r.dropped=(r.dropped||0)+1}}}
+     else{var v=Lg.parseVerify(vr,q.o);if(v>-1&&v!==q.a){q=null;r.dropped=(r.dropped||0)+1}}}
     if(q){q=Lg.shuffle(q,Math.random);S.used[ch.id]=(S.used[ch.id]||0)+1;
      var m=S.mats.filter(function(x){return x.id===ch.mat})[0];
      item={id:'q'+Date.now().toString(36)+r.gen,area:slot.area,chunk:ch.id,q:q.q,o:q.o,a:q.a,m:q.m,e:q.e,lang:pl,loc:ch.loc,mat:m?m.name:'',snip:ch.text.slice(0,420),res:null}}}catch(e){}

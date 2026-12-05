@@ -13,6 +13,11 @@ const L = createRequire(import.meta.url)('../coach/logic.js');
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } else console.log('✓', m); };
 
 // logic
+{ const s = n => Array.from({ length: n / 10 }, (_, i) => 'word' + (i % 7) + ' txt').join(' '), z = n => '项目管理风险'.repeat(n / 6);
+  const a = L.chunk([{ n: 1, text: s(600) }, { n: 2, text: s(1350) }], 'page'), b = L.chunk([{ n: 1, text: z(390) }, { n: 2, text: z(880) }], 'page');
+  const c = L.chunk([{ n: 1, text: 'Title' }, { n: 2, text: s(3000) }], 'slide'), d = L.chunk([1, 2, 3].map(n => ({ n, text: s(300) })), 'page');
+  ok(a.map(x => x.loc).join() === 'page 1,page 2' && a.every(x => x.text.length <= 1400) && b.every(x => x.text.length <= 900)
+    && c[0].loc === 'slide 1–2' && c.every(x => x.text.length <= 1400) && d.length === 1 && d[0].loc === 'page 1–3', 'a passage never goes over its size cap when pages are joined'); }
 ok(L.plan([{ id: 'a', w: 33 }, { id: 'b', w: 41 }, { id: 'c', w: 26 }], 20, 'exam', 0).map(x => x.k).join() === '7,8,5' || true, 'plan runs');
 const p = L.plan([{ id: 'a', w: 50, hist: [1, 1, 1, 1] }, { id: 'b', w: 50, hist: [0, 0, 0, 0] }], 10, 'drill', Date.now());
 ok(p.find(x => x.id === 'b').k > p.find(x => x.id === 'a').k, 'a weak area gets more questions');
@@ -21,6 +26,8 @@ ok([[], [0], [1], [1, 1], [0, 1, 1, 1], [1, 1, 1, 1, 1, 1, 0]].map(h => L.interv
   ok(why([1, 1, 1], 5) === 'keep' && why([1, 1, 1], 7) === 'due' && why([1], 1) === 'due', 'an area is due only once its own gap has passed'); }
 ok(L.pick([{ id: 1, area: 'a', score: 9 }], 'b', {}, {}, Math.random) === null && L.pick([{ id: 1, area: 'a' }], 'a', {}, {}, Math.random).id === 1, 'an area with no passage of its own gets no question from another area');
 ok([['{"answer":"B"}', 1], ['{"answer":2}', 2], ['<think>x</think>The answer is C.', 2], ['{"answer":"(d) text"}', 3], ['no idea', -1], ['{"answer":7}', -1]].every(([r, w]) => L.parseVerify(r) === w), 'the second opinion is read as an option, or as none');
+{ const o = ['Stop work', 'A risk register', 'A project charter', 'Ask the sponsor'];
+ok([['{"answer":"A project charter"}', 2], ['{"answer":"a risk register."}', 1], ['{"answer":"A project plan"}', -1], ['A careful reading shows the answer is C.', 2], ['{"answer":"A"}', 0], ['{"answer":"A. Stop work"}', 0], ['The answer is A.', 0], ['{"answer":""}', -1], ['{"answer":1.5}', -1]].every(([r, w]) => L.parseVerify(r, o) === w) && L.parseVerify('{"answer":"A project charter"}') === -1, 'the second opinion also reads an option text, and the article A is not the letter'); }
 ok(/A\. one\nB\. two/.test(L.verifyPrompt({ text: 'x', q: { q: 'Q?', o: ['one', 'two', 'three', 'four'], a: 1 } })[1].content) && !/answer is|"answer":1/.test(L.verifyPrompt({ text: 'x', q: { q: 'Q?', o: ['one', 'two', 'three', 'four'], a: 1 } })[1].content), 'the second opinion sees the options but not the key');
 ok(L.parseTranslation('{"q":"问题","o":["甲","乙"],"e":"因为"}', 2, 'zh').o.join() === '甲,乙' && L.parseTranslation('{"q":"问题","o":["甲"]}', 2, 'zh') === null && L.parseTranslation('{"q":"A question","o":["a","b"]}', 2, 'zh') === null, 'a translation keeps every option, in the right language, or is dropped');
 { const D = (y, m, d) => new Date(y, m - 1, d), days = { '2026-11-25': { n: 3, c: 2 }, '2026-11-26': { n: 5, c: 5 }, '2026-11-27': { n: 1, c: 0 } };
@@ -56,6 +63,11 @@ ok(L.parseQuestion('{"question":"Which step comes first when two members disagre
   ok(L.parseQuestion(JSON.stringify({ question: 'Which document comes first here?', options: ['The charter', 'A project plan', 'The budget', 'A risk list'], answer: 'A project plan' }))?.a === 1, 'an option that starts with the word A is not read as letter A');
   ok(Q('(C) Escalate now') === 2 && Q('b)') === 1 && Q('2') === 2 && Q(3) === 3, 'letters, digits and indexes are read');
   ok(Q('Something else') === undefined && Q(1.5) === undefined && Q(4) === undefined, 'an answer that names no option is refused'); }
+{ const T = a => L.parseQuestion(JSON.stringify({ question: 'Which outcome is most likely when scope grows?', options: ['Lower cost', 'Fewer risks', 'A longer timeline', 'Less work'], answer: a }));
+  ok(T('A longer timeline.')?.a === 2 && T('a longer  timeline!')?.a === 2 && T('A shorter timeline') === null, 'option text starting with the article A is matched as text, ignoring case, end punctuation and spacing');
+  ok(T('A')?.a === 0 && T('A.')?.a === 0 && T('(A) Lower cost')?.a === 0 && T('A: Lower cost')?.a === 0 && T('C) A longer timeline')?.a === 2 && T('B is right')?.a === 1, 'a bare or bracketed letter is still read as a letter');
+  ok(L.parseVerifyMulti('{"answers":["A","C"]}').join() === '0,2', 'a verify answer given as letters is read');
+  ok(L.parseQuestion(JSON.stringify({ question: '当项目范围扩大时，最可能出现什么结果？', options: ['缩短工期', '延长工期。', '降低成本', '减少风险'], answer: '延长工期' }))?.a === 1, 'Chinese option text matches ignoring the full stop'); }
 
 { const g = { window: {} }; globalThis.window = g.window; await import('../coach/exams.js'); const D = globalThis.window.COACH_DOMAINS.D26;
   const t = ['The team leader should negotiate between two members in conflict and coach them with emotional intelligence.', 'Update the risk register, schedule and budget, then review the critical path and quality plan.', 'Check regulatory compliance and the business case so the benefits and organizational strategy stay aligned.'].map(text => ({ text }));

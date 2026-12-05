@@ -10,6 +10,7 @@
 //   quiet       no request leaves the site, and a local or automated visit sends no reader signal
 //   no script   with JavaScript off, the home page lists the tracks in tracks.js order and a track page lists its lessons
 //   no storage  with storage blocked (private windows), pages still open without a script error
+//   bad store   a broken saved progress value (null, a number, a list) does not stop the page
 // Usage: node scripts/test-site.mjs      Env: PLAYWRIGHT_DIR = folder where `playwright` is installed (node_modules inside)
 // Exit code: 0 all passed, 1 a test failed, 2 the tests themselves broke (for example no browser).
 import { createRequire } from 'node:module';
@@ -180,6 +181,17 @@ try {
     for (const p of ['tracks.html', first.href, lesson]) await page.goto(base + p);
     await page.click('.fbk [data-v="yes"]');
     ok(await page.isVisible('.fbk [role="status"]'), 'feedback should still work for this visit');
+  });
+
+  await test('bad store', async page => {
+    for (const v of ['null', '5', '[]', '"x"']) {
+      await page.addInitScript(v => { try { if (!sessionStorage.getItem('bs')) { localStorage.setItem('learn-done', v); } } catch {} }, v);
+      await page.goto(base + lesson);
+      ok(await page.isVisible('.top'), `top bar should show with saved progress ${v}`);
+      ok((await page.$$('.pager a')).length > 0, `pager should have links with saved progress ${v}`);
+      await page.goto(base + 'tracks.html');
+      ok(await page.isVisible('.top'), `top bar should show on the tracks page with saved progress ${v}`);
+    }
   });
 } catch (e) { console.error(`test-site broke: ${e.stack || e.message}`); await browser.close(); srv.close(); process.exit(2); }
 
