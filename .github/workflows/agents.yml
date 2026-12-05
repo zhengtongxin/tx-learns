@@ -201,7 +201,7 @@ jobs:
             echo "state=ok" >> "$GITHUB_OUTPUT"; echo "pr=" >> "$GITHUB_OUTPUT"
             echo "summary=Prepared a fix in dry-run mode; no pull request was opened." >> "$GITHUB_OUTPUT"; exit 0
           fi
-          branch="improver/${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          branch="improver/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git config user.name "TX Learns improvement agent"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
@@ -562,7 +562,7 @@ jobs:
             echo "pr=" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          branch="optimizer/${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          branch="optimizer/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git config user.name "TX Learns efficiency engineer"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
