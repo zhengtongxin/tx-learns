@@ -689,7 +689,7 @@ html[data-theme=light] .guard .tags i{color:color-mix(in srgb,var(--h) 35%,var(-
       return '<li class="fi"><details open><summary><span class="dot '+st+'"></span><span class="tx"><b>'+t(a.en,a.zh)+'</b> · '+(PILL[st]||'')+'</span><span class="tm">'+ago(x.h.at)+'</span></summary><p class="fd"><span class="fl">'+t('Detail (written in English)','详情（英文原文）')+'</span> '+esc(x.h.summary)+'</p></details></li>'}).join('');if(fh!==LASTF){LASTF=fh;el.innerHTML=fh}}
 
   function drawHealth(S,live){var el=document.getElementById('health');
-    function worst(ids){var o={fail:5,flag:4,unknown:3,run:2,ok:1},best='',n=0;ids.forEach(function(id){var s=S[id];if(!s)return;var k=stOf(s);if(!k)return;n++;if((o[k]||0)>(o[best]||0))best=k});return n?best:''}
+    function worst(ids){var o={fail:5,flag:4,unknown:3,run:2,ok:1,skip:.5},best='',n=0;ids.forEach(function(id){var s=S[id];if(!s)return;var k=stOf(s);if(!k)return;n++;if((o[k]||0)>(o[best]||0))best=k});return n?best:''}
     var rows=[[['Preview checks','预览版本检查'],['ui-check','copy-check','reviewer']],[['Live site','线上网站'],['live-check']],[['Background jobs','后台任务'],['quality','recall','improver','news','optimizer']]];
     var h=rows.map(function(r){var k=live?worst(r[1]):'';return '<li><span class="dot '+k+'"></span><b>'+t(r[0][0],r[0][1])+'</b><span class="hv">'+(k?PILL[k]:live?t('no runs yet','还没运行'):t('shows on the live site','线上网站才显示'))+'</span></li>'}).join('');
     if(h!==el.dataset.h){el.dataset.h=h;el.innerHTML=h}}
