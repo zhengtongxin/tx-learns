@@ -189,7 +189,7 @@ function record(it,ok){
  var s=S.stats[it.area]||(S.stats[it.area]={h:[],n:0,c:0,last:0});s.h.push(ok?1:0);if(s.h.length>30)s.h.shift();s.n++;s.c+=ok?1:0;s.last=Date.now();
  /* it.md = what this answer did to the passage's miss count, so undo takes back exactly that */
  var m=S.miss[it.chunk]||0;it.md=ok?(m>0?-1:0):1;S.miss[it.chunk]=m+it.md;
- var k=Lg.dayKey(),d=S.days[k]||(S.days[k]={n:0,c:0});d.n++;d.c+=ok?1:0;
+ var k=Lg.dayKey(),d=S.days[k]||(S.days[k]={n:0,c:0});it.dk=k;d.n++;d.c+=ok?1:0;
  var keys=Object.keys(S.days).sort();while(keys.length>120)delete S.days[keys.shift()];
  it.res=ok?1:0;save()}
 /* a choose-two question: a tap picks or drops an option (a third pick drops the oldest), "Check" sends the two */
@@ -199,7 +199,8 @@ function answer(i){var it=R.items[R.i];if(it.m){toggle(i);return}if(it.res!=null
 function settle(it,p){it.pick=p;var ok=Lg.right(it,p);
  if(R.kind==='exam'){record(it,ok);R.i++;pump();show()}else{record(it,ok);it.counted=true;syncOrig(it);R.view='fb';renderPractice(true);pump();renderBook()}}
 function undo(it){var s=S.stats[it.area];if(s){s.h.pop();s.n--;s.c-=it.res?1:0}S.miss[it.chunk]=Math.max(0,(S.miss[it.chunk]||0)-(it.md||0));it.md=0;
- var d=S.days[Lg.dayKey()];if(d){d.n--;d.c-=it.res?1:0}it.counted=false}
+ /* take it back from the day it was counted on, not from today (an answer given at 23:59 and changed at 00:01) */
+ var d=S.days[it.dk||Lg.dayKey()];if(d){d.n=Math.max(0,d.n-1);d.c=Math.max(0,d.c-(it.res?1:0))}it.counted=false}
 /* a right answer you guessed counts as a miss: the strength map should not trust luck */
 function guess(){var it=R.items[R.i];if(!it||!it.counted||it.res!==1||it.guess)return;undo(it);record(it,false);it.counted=true;it.guess=1;save();renderPractice(true)}
 /* a slip of the finger: take the answer back and choose again */
