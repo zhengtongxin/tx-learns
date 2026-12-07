@@ -74,8 +74,17 @@ if (cmd === 'pack') {
           const at = cur.indexOf(base[i]);
           if (at < 0 || cur.indexOf(base[i], at + 1) > -1) ok = false; else cur[at] = edited[i];
         }
-        if (!ok) { console.error(`${dir}: ${f} clashes with another lesson's change (same lines edited)`); process.exit(1); }
-        writeFileSync(f, cur.join('\n'));
+        if (ok) { writeFileSync(f, cur.join('\n')); continue; }
+        // Or this pack only added lines (its own entry at the end of prereqs.js or projects.js, where another lesson's entry went in
+        // too): both sets of lines are kept, this pack's after the other's. A script that no longer parses is still a clash.
+        let k = 0; for (const l of edited) if (k < base.length && l === base[k]) k++;
+        let merged = null;
+        if (k === base.length) {
+          try { merged = execFileSync('git', ['merge-file', '-p', '--union', f, join(dir, 'base', f), join(dir, 'edited', f)], { encoding: 'utf8', maxBuffer: 1 << 28 }); } catch { merged = null; }
+          if (merged !== null && /\.m?js$/.test(f)) { try { execFileSync(process.execPath, ['--check', '-'], { input: merged, stdio: ['pipe', 'ignore', 'ignore'] }); } catch { merged = null; } }
+        }
+        if (merged === null) { console.error(`${dir}: ${f} clashes with another lesson's change (same lines edited)`); process.exit(1); }
+        writeFileSync(f, merged);
       }
     }
     for (const f of names) { mkdirSync(dirname(f), { recursive: true }); copyFileSync(join(dir, 'files', f), f); }
