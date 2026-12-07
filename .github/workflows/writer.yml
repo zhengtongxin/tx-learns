@@ -215,7 +215,9 @@ jobs:
       # Writer PRs are opened with GITHUB_TOKEN, so the Copy check workflow does not run on them: check here.
       - name: Count check
         if: steps.notes.outputs.dirs != ''
-        run: node scripts/check-counts.mjs && { [ ! -f scripts/check-pages.mjs ] || node scripts/check-pages.mjs; }
+        # The generated files (sitemap, lesson list, hashes, the lesson's updated date) are rebuilt here, not left to the model: a writer that
+        # forgot the last --fix failed this step with a good lesson in hand. They are never packed; the publish job rebuilds them again.
+        run: node scripts/check-pages.mjs --fix > /dev/null && node scripts/check-counts.mjs && node scripts/check-pages.mjs
       - name: Pack this lesson's change
         if: steps.notes.outputs.dirs != ''
         run: node scripts/writer-batch.mjs pack /tmp/pack
