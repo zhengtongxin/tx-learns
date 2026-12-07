@@ -20,7 +20,9 @@ const lines = s => s.split('\n').filter(Boolean);
 const GENERATED = ['sitemap.xml', 'tracks-index.js', 'vercel.json', 'assets/related.json', 'tracks.html'];
 const generated = f => GENERATED.includes(f);
 // Lines of a page that check-pages --fix rewrites; a changed page counts only for what else changed in it.
-const GEN_LINE = '(\\?v=[0-9a-f]{6,}|name="updated"|rel="canonical"|application/ld\\+json|id="lesson-data")';
+// The track page's lesson list (the line with the lessons:start marker) and its start link are among them: two lessons for one
+// track each rebuild that line, and a patch of it stops applying as soon as the other lesson's pack went in first.
+const GEN_LINE = '(\\?v=[0-9a-f]{6,}|name="updated"|rel="canonical"|application/ld\\+json|id="lesson-data"|<!-- lessons:start -->|data-start)';
 const scratch = f => /^inbox\//.test(f) || f === '.writer-summary.md';
 
 const [cmd, ...args] = process.argv.slice(2);
@@ -61,7 +63,20 @@ if (cmd === 'pack') {
     for (const f of merges) {
       // Three-way merge: main's file now + this pack's edit relative to the file the writer started from.
       try { const r = execFileSync('git', ['merge-file', '-p', f, join(dir, 'base', f), join(dir, 'edited', f)], { encoding: 'utf8', maxBuffer: 1 << 28 }); writeFileSync(f, r); }
-      catch (e) { console.error(`${dir}: ${f} clashes with another lesson's change (same lines edited)`); process.exit(1); }
+      catch (e) {
+        // git calls two edits on neighbouring lines a clash. When this pack only changed lines in place (the usual case: it added
+        // file:'...' to its own planned item in lessons.js) and each of those lines is still in main's file exactly as the writer
+        // found it, the edit is put on that line; anything else is a real clash.
+        const base = readFileSync(join(dir, 'base', f), 'utf8').split('\n'), edited = readFileSync(join(dir, 'edited', f), 'utf8').split('\n'), cur = readFileSync(f, 'utf8').split('\n');
+        let ok = base.length === edited.length;
+        for (let i = 0; ok && i < base.length; i++) {
+          if (base[i] === edited[i]) continue;
+          const at = cur.indexOf(base[i]);
+          if (at < 0 || cur.indexOf(base[i], at + 1) > -1) ok = false; else cur[at] = edited[i];
+        }
+        if (!ok) { console.error(`${dir}: ${f} clashes with another lesson's change (same lines edited)`); process.exit(1); }
+        writeFileSync(f, cur.join('\n'));
+      }
     }
     for (const f of names) { mkdirSync(dirname(f), { recursive: true }); copyFileSync(join(dir, 'files', f), f); }
     console.log(`applied ${dir}: ${names.length} new file(s)`);
