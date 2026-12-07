@@ -11,7 +11,7 @@
 //      shows no 中文, a phone screen (390px) where the page is wider than the screen, a page slower than 8 s, an
 //      image that does not load.
 // Only real breakage counts as a problem. A word like "undefined" or "NaN" counts only when a script put it on the
-// page: a lesson that teaches those words has them in its own HTML too. Each broken page is opened a second time
+// page: a lesson that teaches those words has them in its own HTML or its own script (js/NN-slug.js) too. Each broken page is opened a second time
 // before it counts, so one slow load never rolls back a merge.
 // Usage: node scripts/live-check.mjs --base https://tx-learns.vercel.app/ [--wait 300] [--out live-check.json] [--concurrency 5]
 // Env: PLAYWRIGHT_DIR is a folder where `playwright` is installed, if it is not resolvable from here.
@@ -126,7 +126,9 @@ try {
     // an 'unsafe-eval' message which no reader ever causes: the site itself evaluates no strings. Every other policy message still counts.
     const OWN_EVAL = /\[Report Only\][\s\S]*'unsafe-eval'/;
     async function render(p) {
-      const page = await ctx.newPage(), errs = [];
+      const page = await ctx.newPage(), errs = [], own = [];
+      // The page's own scripts (a lesson's js/NN-slug.js, the shared site scripts): words they hold are the lesson's words too, e.g. a quiz option that teaches "{{ $json.x }}".
+      page.on('response', r => { if (r.request().resourceType() === 'script' && r.status() === 200 && new URL(r.url()).origin === new URL(BASE).origin) own.push(r.text().catch(() => '')); });
       page.on('pageerror', e => errs.push(`script error: ${e.message.split('\n')[0]}`));
       page.on('console', m => { if (m.type() === 'error' && !/favicon|api\/status|^Failed to load resource/.test(m.text()) && !OWN_EVAL.test(m.text())) errs.push(`console error: ${m.text().slice(0, 160)}`); });
       page.on('response', r => { const u = new URL(r.url()); if (r.status() >= 400 && u.origin === new URL(BASE).origin && !/favicon|^\/api\//.test(u.pathname)) errs.push(`missing file ${u.pathname} (${r.status()})`); });
@@ -147,7 +149,7 @@ try {
           if (!got.h1) errs.push('no title shows');
         }
         const txt = await page.evaluate(() => document.body.innerText);
-        const src = html.get(p) || '';
+        const src = (html.get(p) || '') + '\n' + (await Promise.all(own)).join('\n');
         if (PLACEHOLDERS.some(re => count(txt, re) > count(src, re))) errs.push('a script left a broken placeholder on the page (undefined, NaN or an unfilled template)');
         const imgs = await page.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).map(i => i.getAttribute('src')));
         imgs.slice(0, 2).forEach(i => product.push(`${p}: image ${i} does not load`));
