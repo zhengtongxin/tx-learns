@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Running in production | TX Learns</title>
+<meta name="description" content="Know what an agent needs around it before go-live: settings, secrets, access, limits, logs and cost, replies for long jobs, saved progress and narrow accounts."><meta property="og:title" content="Running in production | TX Learns"><meta property="og:description" content="Know what an agent needs around it before go-live: settings, secrets, access, limits, logs and cost, replies for long jobs, saved progress and narrow accounts."><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/ai-fde/32-running-in-production.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/ai-fde.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-12-07">
+<link rel="canonical" href="https://tx-learns.vercel.app/ai-fde/32-running-in-production.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=f4e3bbc5"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/ai-fde/32-running-in-production.html","url":"https://tx-learns.vercel.app/ai-fde/32-running-in-production.html","name":"Running in production","alternateName":"在生产环境运行","description":"Know what an agent needs around it before go-live: settings, secrets, access, limits, logs and cost, replies for long jobs, saved progress and narrow accounts.","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Advanced","teaches":"Handing it over","dateModified":"2026-12-07","isPartOf":{"@type":"CollectionPage","name":"AI FDE","url":"https://tx-learns.vercel.app/ai-fde/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"AI FDE","item":"https://tx-learns.vercel.app/ai-fde/index.html"},{"@type":"ListItem","position":3,"name":"Running in production","item":"https://tx-learns.vercel.app/ai-fde/32-running-in-production.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Handing it over · Lesson 3</span><span class="zh">交付上线 · 第 3 课</span></span><h1><span class="en">Running in production</span><span class="zh">在生产环境运行</span></h1><p class="meta"><span class="en">Know what an agent needs around it before it runs for real at a customer · ~25 min · concept with two small code ideas</span><span class="zh">在智能体真正跑进客户那里之前，弄清它周围还需要什么 · 约 25 分钟 · 概念课，带两段小代码</span></p></div>
+<h2><span class="en">Step 1 · Where it runs, and six things to settle</span><span class="zh">第 1 步 · 跑在哪里，以及要先定下的六件事</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b>
+<ul class="en" style="margin:0"><li>An agent can run in three places: the <b>customer's own infrastructure</b>, a <b>managed agent runtime</b> (see “Agent on managed runtime”), or the <b>model provider's own platform</b>. The more managed the place, the less you operate and the less you control.</li><li>Before go-live, settle six things: <b>settings</b> kept outside the code, a <b>secrets vault</b> for keys, <b>who may call it</b>, <b>limits</b> (rate and spend), <b>logs</b>, and <b>cost tracking</b>.</li><li>A setting outside the code means you change it without a new release. A vault means no key sits in a file or a chat message.</li></ul>
+<ul class="zh" style="margin:0"><li>智能体可以跑在三个地方：<b>客户自己的基础设施</b>、<b>托管的智能体运行时</b>（见“托管运行时上的智能体”），或<b>模型提供方自己的平台</b>。托管程度越高，你要运维的越少，能控制的也越少。</li><li>上线前要定下六件事：放在代码之外的<b>设置</b>、存放密钥的<b>保险库</b>、<b>谁能调用它</b>、<b>限额</b>（调用频率和花费）、<b>日志</b>，以及<b>成本追踪</b>。</li><li>设置放在代码之外，改它就不用重新发版。有了保险库，密钥就不会躺在文件或聊天消息里。</li></ul></div>
+<div class="try" id="p1"></div>
+
+<h2><span class="en">Step 2 · Long work: reply now, poll later</span><span class="zh">第 2 步 · 长任务：先答复，稍后再查</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b>
+<ul class="en" style="margin:0"><li>Do not hold a request open for a job that takes minutes: browsers, gateways and people give up. <b>Reply at once</b> with a job id, keep working, and let the application <b>poll</b> (ask again) for the result.</li><li>Polling has a price. A 4-minute job is 240 seconds. Asked every 10 seconds that is 240 ÷ 10 = 24 polls; every 30 seconds it is 8.</li><li>This small Flask app (<code>pip install flask</code>) shows the shape. The <code>JOBS</code> dictionary lives in the process, so Step 3 moves progress outside it.</li></ul>
+<ul class="zh" style="margin:0"><li>别为一个要花几分钟的任务一直占着请求：浏览器、网关和人都会失去耐心。<b>立刻答复</b>一个任务编号，继续干活，让应用<b>轮询</b>（再来问）结果。</li><li>轮询有代价。4 分钟的任务是 240 秒。每 10 秒问一次是 240 ÷ 10 = 24 次；每 30 秒问一次是 8 次。</li><li>这个小 Flask 应用（<code>pip install flask</code>）展示了它的样子。<code>JOBS</code> 字典活在进程里，所以第 3 步会把进度挪到外面。</li></ul></div>
+<div class="codebox" data-file="jobs_app.py" data-lang="python"><span class="chg">import threading, time, uuid
+from flask import Flask, jsonify
+app = Flask(__name__)
+JOBS = {}                                    # job id -> state (in the process: lost on a restart)
+def work(job_id):
+    time.sleep(2)                            # stands in for minutes of model and tool calls
+    JOBS[job_id] = {"state": "done", "result": "claim settled"}
+@app.post("/jobs")
+def start():
+    job_id = uuid.uuid4().hex[:8]            # a short random id
+    JOBS[job_id] = {"state": "running"}
+    threading.Thread(target=work, args=(job_id,), daemon=True).start()
+    return jsonify(job_id=job_id), 202       # 202: accepted, not finished
+@app.get("/jobs/&lt;job_id&gt;")
+def check(job_id):
+    return jsonify(JOBS.get(job_id, {"state": "unknown"}))
+
+# client = app.test_client()
+# jid = client.post("/jobs").json["job_id"]
+# client.get(f"/jobs/{jid}").json            # {'state': 'running'}, then {'state': 'done', ...}</span></div>
+<div class="try" id="p2"></div>
+
+<h2><span class="en">Step 3 · Save progress, make actions safe to repeat</span><span class="zh">第 3 步 · 存下进度，让动作可重复</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b>
+<ul class="en" style="margin:0"><li><b>Durable execution</b> means saving progress outside the process after each step, under the job's id. A new process reads it and carries on from the last saved step. (“Pause for approval and resume” did this for one pause; here it covers every step.)</li><li>After a crash, the step that was running <b>starts again</b>. So an action with an outside effect, such as paying, must be safe to repeat: check the system of record first, or use a key that makes a second try do nothing.</li><li>Going back to a saved step does <b>not</b> undo what already happened outside. The money has left.</li></ul>
+<ul class="zh" style="margin:0"><li><b>持久执行</b>是指每一步之后，把进度按任务编号存在进程之外。新进程读到它，就从最后存下的那一步接着干。（“批准与恢复”用它处理过一次暂停；这里让每一步都这样。）</li><li>崩溃之后，当时正在跑的那一步会<b>重新开始</b>。所以带外部效果的动作，比如付款，必须能安全重复：先查记录系统，或者用一个让第二次尝试什么都不做的键。</li><li>回到某个存档的步骤，<b>不会</b>撤销已经发生在外面的事。钱已经出去了。</li></ul></div>
+<div class="codebox" data-file="durable.py" data-lang="python"><span class="chg">import sqlite3
+db = sqlite3.connect("progress.db")                     # a file that outlives any process
+db.execute("CREATE TABLE IF NOT EXISTS steps (job_id TEXT, step TEXT, PRIMARY KEY (job_id, step))")
+db.execute("CREATE TABLE IF NOT EXISTS payouts (claim_id TEXT PRIMARY KEY, amount REAL)")
+STEPS = ["read the file", "decide", "pay"]
+def pay_once(claim):
+    # the claim id is the key: a second try is ignored, so a repeat pays nothing extra
+    db.execute("INSERT OR IGNORE INTO payouts VALUES (?, ?)", (claim["id"], claim["amount"]))
+    db.commit()
+def run(job_id, claim):
+    saved = {r[0] for r in db.execute("SELECT step FROM steps WHERE job_id = ?", (job_id,))}
+    for step in STEPS:
+        if step in saved:
+            continue                                    # done before the crash: skip it
+        if step == "pay":
+            pay_once(claim)
+        db.execute("INSERT INTO steps VALUES (?, ?)", (job_id, step))   # save after the step
+        db.commit()</span></div>
+<p class="en">Which of these is safe to run twice?</p>
+<p class="zh">下面哪些重复跑两次也安全？</p><div class="sc" id="g1"></div>
+<div class="try" id="p3"></div>
+
+<h2><span class="en">Step 4 · A narrow account and a tidy cloud</span><span class="zh">第 4 步 · 窄权限的账号和整洁的云</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b>
+<ul class="en" style="margin:0"><li>At a customer, ask their IT team for an account with <b>only the permissions the work needs</b>. Never work from an all-powerful account: a slip or a stolen password can then do anything.</li><li>Cloud hygiene: <b>two-step sign-in</b> on the main account, a narrow working account, <b>spend alerts</b>, and <b>tearing down</b> what you no longer use.</li><li>An alert only warns; it does not stop the spending. A test server at S$0.50 an hour, left on for 30 days, costs 0.5 × 24 × 30 = S$360.</li></ul>
+<ul class="zh" style="margin:0"><li>在客户那里，向他们的 IT 团队要一个<b>只有这项工作所需权限</b>的账号。别用权限无限的账号干活：一次失手或一个被盗的密码就能做任何事。</li><li>云上的好习惯：主账号开<b>两步登录</b>，用权限窄的工作账号，设<b>花费提醒</b>，并<b>拆掉</b>不再用的东西。</li><li>提醒只是警告，不会让花费停下来。一台每小时 S$0.50 的测试服务器开 30 天，要花 0.5 × 24 × 30 = S$360。</li></ul></div>
+<div class="try" id="p4"></div>
+
+<div class="callout warn"><b class="lbl"><span class="en">What I got wrong</span><span class="zh">我犯过的错</span></b><span class="en">I left a test environment running over a holiday. The alert emailed me; it did not switch anything off.</span><span class="zh">我假期里把一个测试环境一直开着。提醒给我发了邮件，却没有关掉任何东西。</span></div>
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Go through the six go-live items</b> for an agent you know and mark which are done.</span><span class="zh"><b>把六项上线事项过一遍</b>，针对你熟悉的一个智能体，标出哪些已经做好。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Turn one slow call into “reply now, poll later” on paper</b>: what does the first reply contain? Then work out the monthly cost of something you leave running.</span><span class="zh"><b>在纸上把一个慢调用改成“先答复，稍后再查”</b>：第一次答复里有什么？再算一算你一直开着的某样东西每月花多少钱。</span></span></label></div>
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• Settle settings, secrets, access, limits, logs and cost before go-live.<br>• For long work, reply at once with a job id and let the application poll.<br>• Save progress outside the process, and make every action with an outside effect safe to repeat.<br>• Ask for narrow permissions, turn on spend alerts, and tear down what you no longer use.</p><p class="zh" style="margin:0">• 上线前把设置、密钥、访问、限额、日志和成本定下来。<br>• 长任务先立刻答复一个任务编号，让应用自己轮询。<br>• 把进度存在进程之外，并让每个带外部效果的动作都能安全重复。<br>• 要窄权限，开花费提醒，拆掉不再用的东西。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>AI FDE</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script src="../tracks.js?v=15767edd"></script><script src="lessons.js?v=84848a9b"></script><script src="../assets/site.js?v=f33d74f5"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/32-running-in-production.js?v=e5f086a8"></script></body></html>

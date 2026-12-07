@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sizing an open model | TX Learns</title>
+<meta name="description" content="Read an open model's name, then work out in a few lines whether it fits on a machine and how fast it is likely to run."><meta property="og:title" content="Sizing an open model | TX Learns"><meta property="og:description" content="Read an open model's name, then work out in a few lines whether it fits on a machine and how fast it is likely to run."><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/ai-fde/27-sizing-an-open-model.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/ai-fde.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-12-07">
+<link rel="canonical" href="https://tx-learns.vercel.app/ai-fde/27-sizing-an-open-model.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=f4e3bbc5"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/ai-fde/27-sizing-an-open-model.html","url":"https://tx-learns.vercel.app/ai-fde/27-sizing-an-open-model.html","name":"Sizing an open model","alternateName":"估算开源模型","description":"Read an open model's name, then work out in a few lines whether it fits on a machine and how fast it is likely to run.","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Intermediate","teaches":"Picking the model for the job","dateModified":"2026-12-07","isPartOf":{"@type":"CollectionPage","name":"AI FDE","url":"https://tx-learns.vercel.app/ai-fde/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"AI FDE","item":"https://tx-learns.vercel.app/ai-fde/index.html"},{"@type":"ListItem","position":3,"name":"Sizing an open model","item":"https://tx-learns.vercel.app/ai-fde/27-sizing-an-open-model.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Picking the model for the job · Lesson 3</span><span class="zh">为任务挑模型 · 第 3 课</span></span><h1><span class="en">Sizing an open model</span><span class="zh">估算开源模型</span></h1><p class="meta"><span class="en">Parameters times bits gives the memory, active parameters give the speed · ~15 min · concept with a tiny calculator</span><span class="zh">参数量乘以位数得到内存，激活参数决定速度 · 约 15 分钟 · 概念课，附一个小计算器</span></p></div>
+
+<h2><span class="en">Step 1 · Open, dense or mixture of experts</span><span class="zh">第 1 步 · 开放、稠密还是专家混合</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><ul class="en" style="margin:0"><li><b>Open-weight</b> means you can download the weights. <b>Open-source</b> also publishes the training data and code. Running one yourself buys privacy, control and the option to fine-tune. You still pay for compute and for someone to look after it.</li><li>A <b>dense</b> model uses every parameter for every token. A <b>mixture-of-experts</b> model picks a few “experts” per token. One labelled 35B with 3B active computes like a 3B model, so it is fast, but all 35B must still sit in memory.</li></ul>
+<ul class="zh" style="margin:0"><li><b>开放权重</b>是指权重可以下载。<b>开源</b>还会公开训练数据和代码。自己运行能带来隐私、控制权，还能微调。但算力要花钱，也得有人维护。</li><li><b>稠密</b>模型每个 token 都用上全部参数。<b>专家混合</b>模型每个 token 只挑几位“专家”。标着 35B、3B active 的模型，计算量像 3B 模型，所以快，但 35B 仍然要全部放进内存。</li></ul></div>
+<p class="en">Which number answers which question?</p>
+<p class="zh">哪个数回答哪个问题？</p><div class="sc" id="g1"></div>
+
+<h2><span class="en">Step 2 · Bits and the memory rule</span><span class="zh">第 2 步 · 位数与内存公式</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><ul class="en" style="margin:0"><li><b>Quantisation</b> stores each weight with fewer bits. 8-bit loses little quality, 4-bit loses more. Some models are trained to be quantised, and those lose less.</li><li>Rule of thumb: <b>memory in GB = billions of parameters × bits ÷ 8</b>, plus room for the context. A 35B model at 4-bit is 17.5 GB, so it fits a 24 GB machine with 6.5 GB left for context. At 8-bit it is 35 GB and does not fit.</li></ul>
+<ul class="zh" style="margin:0"><li><b>量化</b>是用更少的位数存每个权重。8-bit 损失很小，4-bit 损失更多。有些模型训练时就考虑了量化，损失更少。</li><li>经验公式：<b>内存（GB）= 参数量（十亿）× 位数 ÷ 8</b>，再加上给上下文留的空间。35B 模型 4-bit 是 17.5 GB，放进 24 GB 的机器还剩 6.5 GB 给上下文。8-bit 要 35 GB，装不下。</li></ul></div>
+<div class="codebox" data-file="size.py" data-lang="python"><span class="dim"># size.py: the rule of thumb as a function
+def weights_gb(billions, bits):
+    return billions * bits / 8      # bits per weight, 8 bits to a byte
+
+def fits(billions, bits, ram_gb, context_gb):
+    need = weights_gb(billions, bits) + context_gb
+    return need, need &lt;= ram_gb
+
+</span><span class="chg">print(weights_gb(8, 4))                 # 8B at 4-bit
+print(weights_gb(35, 4), weights_gb(35, 8))
+print(fits(35, 4, 24, 6.5))
+print(fits(35, 8, 24, 6.5))</span></div><p class="en" style="margin:10px 0 2px"><b>Expected output</b></p><p class="zh" style="margin:10px 0 2px"><b>预期输出</b></p><div class="codebox" data-file="output" data-lang="text">4.0
+17.5 35.0
+(24.0, True)
+(41.5, False)</div>
+<div class="try" id="p2"></div>
+
+<h2><span class="en">Step 3 · Speed, and what else to weigh</span><span class="zh">第 3 步 · 速度，以及还要权衡什么</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><ul class="en" style="margin:0"><li>Two hardware numbers matter: <b>memory</b> decides what fits, and <b>memory bandwidth</b> (how fast weights move to the chip) decides how fast it runs.</li><li>A <b>distilled</b> model is a small model trained to copy a larger one's answers. Sending data to a model provider needs the same security review as any vendor. Running locally removes that review but adds the cost of running it.</li><li>Sizing only says what can run. Test on the customer's own task before you choose.</li></ul>
+<ul class="zh" style="margin:0"><li>两个硬件指标很重要：<b>内存</b>决定装不装得下，<b>内存带宽</b>（权重搬到芯片的速度）决定跑得多快。</li><li><b>蒸馏</b>模型是训练来模仿更大模型答案的小模型。把数据发给模型服务商，要像对待任何供应商一样做安全评审。本地运行省掉这一步，但要承担运行成本。</li><li>估算只说明能不能跑。选之前，要在客户自己的任务上测一测。</li></ul></div>
+<div class="callout tip"><span class="en"><b>At the shophouse.</b> Kumar asks if the claims desk's old 8 GB laptop can run a model. Mei Ling does the sum first, then tests on ten real claims.</span><span class="zh"><b>在店屋里。</b>Kumar 问理赔台那台 8 GB 的旧笔记本能不能跑模型。Mei Ling 先算一遍，再拿十份真实理赔测试。</span></div>
+
+<div class="callout warn"><span class="en"><b>What I got wrong.</b> I read “3B active” as “needs 3 GB” and the model would not load. Active sets the speed. Total sets the memory.</span><span class="zh"><b>我当时错在哪。</b>我把“3B active”当成“只要 3 GB”，结果模型加载不了。激活参数决定速度，总参数决定内存。</span></div>
+
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Work out a 12B model</b> at 4-bit and at 8-bit (6 GB and 12 GB).</span><span class="zh"><b>算一个 12B 模型</b>在 4-bit 和 8-bit 下的内存（6 GB 和 12 GB）。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Say in one sentence</b> why a mixture-of-experts model can be fast and still large.</span><span class="zh"><b>用一句话说清</b>专家混合模型为什么既快又大。</span></span></label></div>
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• Parameters × bits ÷ 8 gives the GB, plus room for context.<br>• Active parameters set the speed, total parameters set the memory.<br>• Fewer bits save memory and cost some quality.<br>• Test on the customer's task before choosing.</p><p class="zh" style="margin:0">• 参数量 × 位数 ÷ 8 就是 GB 数，再加上下文的空间。<br>• 激活参数决定速度，总参数决定内存。<br>• 位数越少越省内存，但会损失一些质量。<br>• 选之前，先在客户的任务上测试。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>AI FDE</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script src="../tracks.js?v=15767edd"></script><script src="lessons.js?v=84848a9b"></script><script src="../assets/site.js?v=f33d74f5"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/27-sizing-an-open-model.js?v=eaf5c1d8"></script></body></html>
