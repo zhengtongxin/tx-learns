@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent design traps | TX Learns</title>
+<meta name="description" content="Three common mistakes when designing an agent system, how to test with a no-agent baseline first, and when a second agent is worth adding."><meta property="og:title" content="Agent design traps | TX Learns"><meta property="og:description" content="Three common mistakes when designing an agent system, how to test with a no-agent baseline first, and when a second agent is worth adding."><meta property="og:type" content="website"><meta property="og:url" content="https://tx-learns.vercel.app/ai-fde/28-agent-design-traps.html"><meta property="og:image" content="https://tx-learns.vercel.app/assets/og/ai-fde.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#14110a">
+<meta name="updated" content="2026-12-07">
+<link rel="canonical" href="https://tx-learns.vercel.app/ai-fde/28-agent-design-traps.html"><link rel="icon" href="../assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png"><link rel="stylesheet" href="../assets/site.css?v=f4e3bbc5"><link rel="stylesheet" href="../assets/teach.css?v=5ac4489a"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://tx-learns.vercel.app/ai-fde/28-agent-design-traps.html","url":"https://tx-learns.vercel.app/ai-fde/28-agent-design-traps.html","name":"Agent design traps","alternateName":"智能体设计陷阱","description":"Three common mistakes when designing an agent system, how to test with a no-agent baseline first, and when a second agent is worth adding.","inLanguage":["en","zh"],"learningResourceType":"Interactive lesson","educationalLevel":"Intermediate","teaches":"Harness engineering","dateModified":"2026-12-07","isPartOf":{"@type":"CollectionPage","name":"AI FDE","url":"https://tx-learns.vercel.app/ai-fde/index.html"},"publisher":{"@id":"https://tx-learns.vercel.app/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TX Learns","item":"https://tx-learns.vercel.app/"},{"@type":"ListItem","position":2,"name":"AI FDE","item":"https://tx-learns.vercel.app/ai-fde/index.html"},{"@type":"ListItem","position":3,"name":"Agent design traps","item":"https://tx-learns.vercel.app/ai-fde/28-agent-design-traps.html"}]}]}</script></head><body>
+<div class="wrap"><nav class="side"></nav><main>
+<div class="hero"><span class="tag"><span class="en">Harness engineering · Lesson 3</span><span class="zh">Harness 工程 · 第 3 课</span></span><h1><span class="en">Agent design traps</span><span class="zh">智能体设计陷阱</span></h1><p class="meta"><span class="en">Avoid the three common mistakes in designing an agent system, and know when a second agent is worth adding · ~15 min · concept</span><span class="zh">避开设计智能体系统时最常见的三个错误，并知道什么时候值得再加一个智能体 · 约 15 分钟 · 概念课</span></p></div>
+
+<h2><span class="en">Step 1 · The three traps</span><span class="zh">第 1 步 · 三个陷阱</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><ul class="en" style="margin:0"><li><b>Trap one: “an agent for X”.</b> You start from the wish to have an agent, not from a business problem you can measure.</li><li><b>Trap two: human-like agents.</b> You give agents job titles and an org chart because a human team would have them. Agents are software: design them by <b>context</b> (what each one sees), <b>cost</b> and <b>permissions</b>.</li><li><b>Trap three: plausible output.</b> It reads well, so you assume it is right. Only a measurement against a <b>baseline</b> (the simple version you compare with) can say so.</li></ul>
+<ul class="zh" style="margin:0"><li><b>陷阱一：“给 X 做个智能体”。</b>你是从“想要一个智能体”出发，而不是从一个能衡量的业务问题出发。</li><li><b>陷阱二：像人一样的智能体。</b>因为人的团队有职位和组织架构，就给智能体也安上头衔。智能体是软件：该按<b>上下文</b>（各自看到什么）、<b>成本</b>和<b>权限</b>来设计。</li><li><b>陷阱三：看起来合理的输出。</b>读着通顺，就当它是对的。只有拿它跟<b>基线</b>（用来对比的简单版本）比一比，才能说它对不对。</li></ul></div>
+<p class="en">Which trap is each design falling into?</p>
+<p class="zh">下面每个设计掉进了哪个陷阱？</p><div class="sc" id="g1"></div>
+
+<h2><span class="en">Step 2 · Baseline first, then one agent</span><span class="zh">第 2 步 · 先做基线，再做一个智能体</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><ul class="en" style="margin:0"><li>Start with a baseline that uses <b>no agent</b>: a plain rule, or one model call. Then try one agent. Add another only when it measurably improves the result.</li><li>Example, per 100 claims: baseline 70 right, one agent 82, two agents 83 at twice the cost. The second agent adds 1 right answer per 100 for double the spend. Not worth it.</li><li>Order of effort: first the data and the measurement, then the system design, and only then agent roles and protocols.</li></ul>
+<ul class="zh" style="margin:0"><li>先做一个<b>不用智能体</b>的基线：一条简单规则，或一次模型调用。再试一个智能体。只有当另一个智能体能明显提升结果时，才加它。</li><li>例子，每 100 份理赔：基线对 70 份，一个智能体对 82 份，两个智能体对 83 份，成本翻倍。第二个智能体每 100 份只多对 1 份，却多花一倍的钱。不值得。</li><li>用力的顺序：先有数据和衡量，再做系统设计，最后才轮到智能体角色和协议。</li></ul></div>
+<div class="codebox" data-file="compare.py" data-lang="python"><span class="dim"># Right answers out of 100 claims
+results = {
+    "no agent (rule)": 70,
+    "one agent": 82,
+    "two agents": 83,
+}
+for name, right in results.items():
+    print(name, right, "right")
+</span><span class="chg">print("gain from the second agent:", results["two agents"] - results["one agent"], "per 100")</span></div>
+<div class="try" id="p1"></div>
+
+<h2><span class="en">Step 3 · Good reasons for a sub-agent</span><span class="zh">第 3 步 · 加子智能体的好理由</span></h2>
+<div class="teach"><b class="lbl"><span class="en">Learn</span><span class="zh">先学</span></b><ul class="en" style="margin:0"><li>Good reasons for another agent: a <b>fresh context</b> for a noisy sub-task, an <b>independent check</b>, a <b>cheaper model</b> for easy work, <b>parallel</b> work, or <b>permissions kept apart</b>.</li><li>Business rules belong in <b>code</b>, often as a tool, and so does a workflow whose steps never change. A prompt can be argued with; code cannot.</li><li>Words: a <b>team</b> is a few agents on one task; a <b>swarm</b> is many copies of one agent in parallel; a <b>fleet</b> is every agent a company runs. A protocol for agents from different teams is for crossing team boundaries; between your own agents a plain tool call is simpler.</li></ul>
+<ul class="zh" style="margin:0"><li>加一个智能体的好理由：给嘈杂的子任务一个<b>干净的上下文</b>、做<b>独立检查</b>、用<b>更便宜的模型</b>做简单活、<b>并行</b>干活，或把<b>权限分开</b>。</li><li>业务规则应该放进<b>代码</b>，常常做成工具；步骤永远不变的流程也一样。提示词可以被“说服”，代码不会。</li><li>词汇：<b>团队</b>是几个智能体做同一件事；<b>群</b>是同一个智能体的许多副本并行；<b>舰队</b>是一家公司运行的全部智能体。不同团队的智能体之间才需要跨团队协议；自己的智能体之间，直接调用工具更简单。</li></ul></div>
+<div class="codebox" data-file="rule_tool.py" data-lang="python"><span class="dim"># A business rule as code: the agent calls this tool and cannot argue with it.
+</span><span class="chg">def check_payout(amount: float, limit: float = 500.0) -&gt; str:
+    """Return 'ok' if the payout is within the limit, else 'refer'."""
+    return "ok" if amount &lt;= limit else "refer"</span><span class="dim">
+
+print(check_payout(300))
+print(check_payout(800))</span></div>
+<div class="try" id="p2"></div>
+<p class="en">Is each a good reason to add a sub-agent?</p>
+<p class="zh">下面每一条，是不是加子智能体的好理由？</p><div class="sc" id="g2"></div>
+
+<div class="callout warn"><b class="lbl"><span class="en">What I got wrong</span><span class="zh">我犯过的错</span></b><span class="en">I drew five agents on a whiteboard before measuring what one could do. One agent with two tools matched it.</span><span class="zh">我还没测一个智能体能做到什么，就在白板上画了五个智能体。结果一个带两个工具的智能体就能打平。</span></div>
+
+<h2><span class="en">Now make it yours</span><span class="zh">现在把它变成你的</span></h2>
+<div class="cl"><label><input type="checkbox"><span><span class="en"><b>Take a multi-agent design</b> and name each agent’s reason from the list in Step 3. Remove any with none.</span><span class="zh"><b>拿一个多智能体设计，</b>按第 3 步的清单说出每个智能体存在的理由，没有理由的就删掉。</span></span></label><label><input type="checkbox"><span><span class="en"><b>Write the no-agent baseline</b> for a task you know, then move one business rule from a prompt into code.</span><span class="zh"><b>为你熟悉的任务写一个不用智能体的基线，</b>再把一条业务规则从提示词挪进代码。</span></span></label></div>
+<h2><span class="en">Takeaways</span><span class="zh">要点回顾</span></h2>
+<div class="card"><p class="en" style="margin:0">• Start from a measurable problem, not from “an agent for X”.<br>• Design agents by context, cost and permissions, not by job titles.<br>• Fluent output is not proof; measure it against a baseline.<br>• One agent first. Add another for a named reason, and keep it only if the numbers improve.<br>• Business rules and fixed workflows go in code.</p><p class="zh" style="margin:0">• 从可衡量的问题出发，而不是“给 X 做个智能体”。<br>• 按上下文、成本和权限来设计智能体，不要按头衔。<br>• 通顺不等于正确，要和基线比着衡量。<br>• 先用一个智能体。有明确理由才加另一个，数字没提升就不留。<br>• 业务规则和固定流程放进代码。</p></div>
+
+<div class="pager"><a href="index.html"><small>All lessons · 所有课</small>AI FDE</a><a class="next" href="../index.html"><small>Home · 首页</small>TX Learns</a></div>
+</main></div>
+<script src="../tracks.js?v=15767edd"></script><script src="lessons.js?v=84848a9b"></script><script src="../assets/site.js?v=f33d74f5"></script><script src="../assets/teach.js?v=6e9da348"></script>
+<script src="js/28-agent-design-traps.js?v=d59b67f6"></script></body></html>
