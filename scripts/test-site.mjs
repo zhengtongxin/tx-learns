@@ -10,6 +10,7 @@
 //   quiet       no request leaves the site, and a local or automated visit sends no reader signal
 //   no script   with JavaScript off, the home page lists the tracks in tracks.js order and a track page lists its lessons
 //   no storage  with storage blocked (private windows), pages still open without a script error
+//   labels      script-built labels are plain text with a language, a group jump and opening a subject move focus, the tab title follows the language, the browser bar colour follows the theme
 //   bad store   a broken saved progress value (null, a number, a list) does not stop the page
 // Usage: node scripts/test-site.mjs      Env: PLAYWRIGHT_DIR = folder where `playwright` is installed (node_modules inside)
 // Exit code: 0 all passed, 1 a test failed, 2 the tests themselves broke (for example no browser).
@@ -183,6 +184,31 @@ try {
     ok(await page.isVisible('.fbk [role="status"]'), 'feedback should still work for this visit');
   });
 
+  await test('labels', async page => {
+    await page.goto(base + 'tracks.html#skills');
+    await page.waitForSelector('.dom-jump');
+    const label = await page.getAttribute('.dom-jump', 'aria-label');
+    ok(label && !/[<>]/.test(label), `the group jump list needs a plain label, got ${label}`);
+    ok(!(await page.innerText('main')).includes('">'), 'no stray markup should show in the subject page');
+    ok(await page.$$eval('main span.en, main span.zh', a => a.every(e => e.lang)), 'text the script builds should say which language it is');
+    await page.click('.dom-jump button');
+    ok(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('dom-g')), 'a jump should move keyboard focus to its group');
+    await page.goto(base + 'tracks.html');
+    await page.click('a[href*="#skills"]');
+    await page.waitForSelector('.dom-h');
+    ok(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('dom-h')), 'opening a subject should move keyboard focus to its heading');
+    await page.goto(base + lesson.replace(/[^/]+$/, 'index.html'));
+    const en = await page.title();
+    await page.click('.top [data-l="zh"]');
+    const zh = await page.title();
+    ok(zh !== en && /[\u4e00-\u9fff]/.test(zh) && zh.endsWith(en.slice(en.lastIndexOf(' | '))), `a track page's tab title should follow the language, got "${zh}"`);
+    await page.click('.top [data-l="en"]');
+    ok(await page.title() === en, 'the tab title should go back to English');
+    await page.click('.top .th');
+    const dark = await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'dark');
+    const tc = await page.getAttribute('meta[name="theme-color"]', 'content');
+    ok(tc === (dark ? '#14110a' : '#f5f5f7'), `the browser bar colour should follow the theme, got ${tc}`);
+  });
   await test('bad store', async page => {
     for (const v of ['null', '5', '[]', '"x"']) {
       await page.addInitScript(v => { try { if (!sessionStorage.getItem('bs')) { localStorage.setItem('learn-done', v); } } catch {} }, v);

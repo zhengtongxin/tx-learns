@@ -2,7 +2,7 @@
   var KEY='learn-lang',DONE='learn-done',TH='learn-theme',root=document.documentElement;
   function get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
   function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function t(o){return '<span class="en">'+o.en+'</span><span class="zh">'+o.zh+'</span>'}
+  function t(o){return '<span class="en" lang="en">'+o.en+'</span><span class="zh" lang="zh-Hans">'+o.zh+'</span>'}
   function done(){try{var v=JSON.parse(get(DONE,'{}'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
   var LAST='learn-last';
   function jget(k,d){try{var v=JSON.parse(get(k,''));return v==null?d:v}catch(e){return d}}
@@ -54,7 +54,7 @@
     top.innerHTML='<a class="brand" href="'+P+'index.html"><b></b>TX Learns</a>'+nav+
       '<div class="seg" role="group" aria-label="Language · 语言"><button data-l="en" lang="en">EN</button><button data-l="zh" lang="zh-Hans">中文</button></div><button class="icon-btn th" aria-label="theme"></button>';
     document.body.insertBefore(top,bar.nextSibling);
-    function mark(){top.querySelectorAll('[data-l]').forEach(function(b){var on=b.dataset.l===root.getAttribute('data-lang');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});var dk=root.getAttribute('data-theme')==='dark',th=top.querySelector('.th');th.textContent=dk?'☀︎':'☾';th.setAttribute('aria-label',dk?'Switch to light theme · 切换到浅色':'Switch to dark theme · 切换到深色')}
+    function mark(){top.querySelectorAll('[data-l]').forEach(function(b){var on=b.dataset.l===root.getAttribute('data-lang');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});var dk=root.getAttribute('data-theme')==='dark',th=top.querySelector('.th');th.textContent=dk?'☀︎':'☾';th.setAttribute('aria-label',dk?'Switch to light theme · 切换到浅色':'Switch to dark theme · 切换到深色');var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',dk?'#14110a':'#f5f5f7')}
     top.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){setLang(b.dataset.l);set(KEY,b.dataset.l);mark()}});
     top.querySelector('.th').onclick=function(){var n=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',n);set(TH,n);mark()};
     mark();
@@ -216,15 +216,15 @@
           function list(a,num){return '<div class="tl">'+a.map(function(c,ci){return card(c,num?ci:-1,count(c.id,c.files),c.total>0)}).join('')+'</div>'}
           /* Entry points (pick by who you are) come first; the tracks after them are one path, numbered. A domain without entry points is one numbered path. */
           /* A subject can sort its tracks into labelled groups (groups in DOMAINS, grp on a track): same cards, easier to scan. */
-          if(!en.length&&cur.groups&&cur.groups.length){var seen={},out=cur.groups.map(function(g){var m=ts.filter(function(c){return c.grp===g.id});m.forEach(function(c){seen[c.id]=1});return m.length?'<h4 class="dom-g" id="g-'+g.id+'">'+t(g.title)+'</h4>'+list(m,false):''}).join(''),rest=ts.filter(function(c){return !seen[c.id]});var jump=cur.groups.length>2?'<nav class="dom-jump" aria-label="'+t({en:'Jump to a group',zh:'跳到分组'})+'">'+cur.groups.filter(function(g){return ts.some(function(c){return c.grp===g.id})}).map(function(g){return '<button type="button" data-jump="g-'+g.id+'">'+t(g.title)+'</button>'}).join('')+'</nav>':'';return jump+out+(rest.length?'<h4 class="dom-g">'+t({en:'More',zh:'更多'})+'</h4>'+list(rest,false):'')}
+          if(!en.length&&cur.groups&&cur.groups.length){var seen={},out=cur.groups.map(function(g){var m=ts.filter(function(c){return c.grp===g.id});m.forEach(function(c){seen[c.id]=1});return m.length?'<h4 class="dom-g" id="g-'+g.id+'">'+t(g.title)+'</h4>'+list(m,false):''}).join(''),rest=ts.filter(function(c){return !seen[c.id]});var jump=cur.groups.length>2?'<nav class="dom-jump" aria-label="Jump to a group · 跳到分组">'+cur.groups.filter(function(g){return ts.some(function(c){return c.grp===g.id})}).map(function(g){return '<button type="button" data-jump="g-'+g.id+'">'+t(g.title)+'</button>'}).join('')+'</nav>':'';return jump+out+(rest.length?'<h4 class="dom-g">'+t({en:'More',zh:'更多'})+'</h4>'+list(rest,false):'')}
           if(!en.length||!pa.length)return list(ts,pa.length>1&&!pa.every(function(c){return c.bridge}));
           /* Skills tracks (bridge:true) are a toolbox: take only the ones you need, in any order, so they are not numbered; the rest is the numbered path. */
           var br=pa.filter(function(c){return c.bridge}),pt=pa.filter(function(c){return !c.bridge});
           return '<h4 class="dom-g">'+t({en:'Pick where you start',zh:'选一个起点'})+'</h4>'+list(en,false)+(br.length?'<h4 class="dom-g">'+t({en:'Skills toolbox: take what you need, in any order',zh:'技能工具箱：缺什么学什么，顺序随意'})+'</h4>'+list(br,false):'')+(pt.length?'<h4 class="dom-g">'+(cur.id==='ai'?t({en:'Then the engineering path, in order',zh:'然后按顺序走工程路线'}):t({en:'Then the path, in order',zh:'然后按顺序往下走'}))+'</h4>'+list(pt,true):'')})()+'</section>';return}
       hub.innerHTML='<section class="dom"><div class="tl">'+D.map(function(dm){var ts=tracksOf(dm);if(!ts.length)return '';var href=ts.length>1?'#'+dm.id:ts[0].href;
         return '<a class="cc spot" href="'+href+'"><div class="orbi">'+(dm.icon||'')+'</div><div><h3>'+t(dm.title)+'</h3>'+(dm.desc?'<div class="meta" style="margin-top:4px">'+t(dm.desc)+'</div>':'')+'</div><div class="go">→</div></a>'}).join('')+'</div></section>'}
-    if(hub)hub.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-jump]');if(!a)return;e.preventDefault();var el=document.getElementById(a.getAttribute('data-jump'));if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
-    addEventListener('hashchange',function(){if(!hub)return;drawHub();scrollTo(0,document.getElementById('topics')?document.getElementById('topics').offsetTop-20:0)});
+    if(hub)hub.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-jump]');if(!a)return;e.preventDefault();var el=document.getElementById(a.getAttribute('data-jump'));if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}});
+    addEventListener('hashchange',function(){if(!hub)return;drawHub();scrollTo(0,document.getElementById('topics')?document.getElementById('topics').offsetTop-20:0);/* the card that was clicked is gone: keyboard focus goes to the new heading, not back to the top of the page */var hd=hub.querySelector('.dom-h')||document.querySelector('#topics h2');if(hd){hd.setAttribute('tabindex','-1');hd.focus({preventScroll:true})}});
     function canStore(){try{localStorage.setItem('learn-t','1');localStorage.removeItem('learn-t');return true}catch(e){return false}}
     function drawResume(){
       var T=window.TRACKS,tot=0,fin=0,hasP=false,lookup={};
@@ -284,7 +284,7 @@
         .then(function(){b.disabled=false})});
     /* browser tab title follows the language: fixed pages by name, lessons from their own zh title */
     var TZ={'index.html':'TX Learns – 中英双语互动学习','tracks.html':'选一条路线 | TX Learns','study/index.html':'学习教练 | TX Learns','study/about.html':'关于学习教练 | TX Learns','study/how.html':'学习教练如何运作 | TX Learns','ecosystem.html':'TX Learns 如何运作','glossary.html':'AI 词汇表 | TX Learns','about.html':'关于本站 | TX Learns'},TE=document.title;
-    function setTitle(){var zh=root.getAttribute('data-lang')==='zh',tl=C&&C.lessons?C.lessons.filter(function(l){return l.file===here})[0]:null,z=!C&&TZ[(AREA==='study'?'study/':'')+here]?TZ[(AREA==='study'?'study/':'')+here]:(tl&&tl.title&&tl.title.zh?tl.title.zh+' | TX Learns':'');document.title=zh&&z?z:TE}
+    function setTitle(){var zh=root.getAttribute('data-lang')==='zh',tl=C&&C.lessons?C.lessons.filter(function(l){return l.file===here})[0]:null,z=!C&&TZ[(AREA==='study'?'study/':'')+here]?TZ[(AREA==='study'?'study/':'')+here]:(tl&&tl.title&&tl.title.zh?tl.title.zh+' | TX Learns':(C&&!tl&&(here===''||here==='index.html')&&C.title&&C.title.zh?C.title.zh+' | TX Learns':''));document.title=zh&&z?z:TE}
     setTitle();new MutationObserver(setTitle).observe(root,{attributes:true,attributeFilter:['data-lang']});
     /* detail cards start folded so the lesson itself comes first */
     function fold(el,en,zh){if(!el||!el.parentNode||el.parentNode.classList.contains('fold'))return;var dt=document.createElement('details'),sm=document.createElement('summary');dt.className='fold';sm.innerHTML=t({en:en,zh:zh});el.before(dt);dt.appendChild(sm);dt.appendChild(el)}
