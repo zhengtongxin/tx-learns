@@ -626,3 +626,26 @@ html.lq-refract .top,html.lq-refract .dock{-webkit-backdrop-filter:url(#lq-lens)
 .track-ba>*,.pre-after>*{padding:14px 18px}
 
 .dom-jump{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}.dom-jump button{font:inherit;cursor:pointer;font-size:13.5px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--glass);color:inherit}.dom-jump button:hover,.dom-jump button:focus-visible{border-color:var(--amber,#f6c343)}.dom-g{scroll-margin-top:96px}
+/* Polish pass. Before the script runs (or with JavaScript off) both languages show: a slash keeps them apart. */
+html:not([data-lang]) .en+.zh::before{content:" / "}
+main .whatnext{margin-left:auto;margin-right:auto}
+/* Native parts (scrollbars, tick boxes, form fields) follow the theme. */
+:root{color-scheme:dark}[data-theme=light]{color-scheme:light}
+.dom a[data-back]{display:inline-block;padding:10px 6px}
+.dom-g{scroll-margin-top:96px}.dom-g:focus,.dom-h:focus,#topics h2:focus{outline:none}.dom-g:focus-visible{outline:2px solid var(--acc);outline-offset:6px;border-radius:8px}
+:target,main [id]{scroll-margin-top:96px}
+main label>input[type=checkbox]{width:19px;height:19px;accent-color:var(--acc);flex:none;margin-top:.28em}
+/* Fingers: the small controls of the top bar keep their look and get a 44px touch area; buttons under a lesson grow to it. */
+@media(pointer:coarse){.top .icon-btn,.top .seg button{position:relative}.top .icon-btn::after,.top .seg button::after{content:"";position:absolute;inset:-8px -3px}
+.fbk .btn,.dom-jump button{min-height:44px}.codecopy{min-height:36px;min-width:56px}}
+/* Windows high contrast: glass borders are transparent there, so panels and buttons get a real edge. */
+@media(forced-colors:active){.btn,.icon-btn,.seg,.top,.dock,.card,.callout,.quiz,.lcard,.cc,.panel,.try,.teach,.whatnext,.pager a,.codebox{border:1px solid CanvasText}.seg button.on,[aria-pressed=true]{outline:2px solid Highlight}}
+@media(prefers-contrast:more){:root{--mut:#c9c9d4;--line:rgba(255,255,255,.3)}[data-theme=light]{--mut:#3a3a3f;--line:rgba(0,0,0,.35)}}
+/* Paper: the lesson text only, dark on white, nothing fixed to the screen. */
+@media print{:root,[data-theme]{--bg:#fff;--fg:#111;--mut:#444;--line:#bbb;--glass:#fff;--glass2:#fff;--acc:#7a4d00;--acc2:#7a4d00;--hg1:#111;--hg2:#111}
+html,body{background:#fff!important;color:#111}
+.top,.dock,.side,.scrim,.aur,.prog,.rdl,.toc,.toast,.pc,.fbk,.pager,.whatnext,.codecopy,.skip,.donebar,.crumbs,body::before,body::after{display:none!important}
+main{max-width:none;padding:0}*{animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+h1,h2,h3{color:#111!important;-webkit-text-fill-color:#111!important;background:none!important;break-after:avoid}
+.card,.callout,.quiz,.try,.teach,.codebox,.cc,.panel,details{background:#fff!important;border:1px solid #bbb!important;break-inside:avoid}
+.codebox,.codebox *{color:#111!important;background:#fff!important}a{color:#111;text-decoration:underline}}
