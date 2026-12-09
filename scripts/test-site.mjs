@@ -204,6 +204,19 @@ try {
     ok(zh !== en && /[\u4e00-\u9fff]/.test(zh) && zh.endsWith(en.slice(en.lastIndexOf(' | '))), `a track page's tab title should follow the language, got "${zh}"`);
     await page.click('.top [data-l="en"]');
     ok(await page.title() === en, 'the tab title should go back to English');
+    await page.goto(base + 'tracks.html');
+    const again = page.waitForNavigation();
+    await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await again; // a page that shows progress loads again when the browser brings it back from its back-forward cache
+    await page.goto(base + lesson);
+    ok(await page.$$eval('.crumbs [aria-hidden="true"]', a => a.length === 2), 'the breadcrumb arrows should be hidden from screen readers');
+    if (await page.$('main .cl input[type=checkbox]')) {
+      await page.check('main .cl input[type=checkbox]');
+      await page.reload();
+      ok(await page.isChecked('main .cl input[type=checkbox]'), 'a tick on the lesson checklist should still be there after a reload');
+      await page.uncheck('main .cl input[type=checkbox]');
+      ok(await page.evaluate(() => localStorage.getItem('learn-try') === '{}'), 'taking the last tick away should leave nothing saved for the lesson');
+    }
     await page.click('.top .th');
     const dark = await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'dark');
     const tc = await page.getAttribute('meta[name="theme-color"]', 'content');
@@ -211,10 +224,12 @@ try {
   });
   await test('bad store', async page => {
     for (const v of ['null', '5', '[]', '"x"']) {
-      await page.addInitScript(v => { try { if (!sessionStorage.getItem('bs')) { localStorage.setItem('learn-done', v); } } catch {} }, v);
+      await page.addInitScript(v => { try { if (!sessionStorage.getItem('bs')) { for (const k of ['learn-done', 'learn-nav', 'learn-fb', 'learn-review', 'learn-accept', 'learn-last', 'learn-theme']) localStorage.setItem(k, v); } } catch {} }, v);
       await page.goto(base + lesson);
       ok(await page.isVisible('.top'), `top bar should show with saved progress ${v}`);
       ok((await page.$$('.pager a')).length > 0, `pager should have links with saved progress ${v}`);
+      ok(await page.isVisible('.fbk'), `the lesson's end should build with saved values ${v}`);
+      ok(['dark', 'light'].includes(await page.getAttribute('html', 'data-theme')), `the theme should be dark or light with a saved value ${v}`);
       await page.goto(base + 'tracks.html');
       ok(await page.isVisible('.top'), `top bar should show on the tracks page with saved progress ${v}`);
     }

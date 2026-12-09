@@ -17,8 +17,8 @@ var OTHER='x:other',S,CH=[],ENG=null,ENGID='',R=null,confirmKey='',persistOK=tru
 /* ---------- storage: IndexedDB, with a plain in-memory fallback and a plain warning ---------- */
 var DB=null,mem={};
 function openDB(){return new Promise(function(res){try{var r=indexedDB.open('tx-coach',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)};r.onblocked=function(){res(null)}}catch(e){res(null)}})}
-function kvGet(k){return new Promise(function(res){if(!DB)return res(mem[k]);try{var q=DB.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res(undefined)}}catch(e){res(undefined)}})}
-function kvSet(k,v){return new Promise(function(res){if(!DB){mem[k]=v;return res()}try{var tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=function(){persistOK=false;mem[k]=v;res()}}catch(e){persistOK=false;mem[k]=v;res()}})}
+function kvGet(k){return new Promise(function(res){if(!DB||k in mem)return res(mem[k]);try{var q=DB.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res(undefined)}}catch(e){res(undefined)}})}
+function kvSet(k,v){return new Promise(function(res){if(!DB){mem[k]=v;return res()}try{var tx=DB.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=function(){delete mem[k];res()};tx.onerror=tx.onabort=function(){persistOK=false;mem[k]=v;res()}}catch(e){persistOK=false;mem[k]=v;res()}})}
 var st=0;function save(){clearTimeout(st);st=setTimeout(function(){kvSet('state',S)},250)}
 function saveChunks(){return kvSet('chunks',CH.map(function(c){return {id:c.id,mat:c.mat,loc:c.loc,text:c.text}}))}
 function num(x){x=+x;return isFinite(x)&&x>0?x:0}
@@ -317,13 +317,18 @@ function renderFlow(){
   ['practice','',T('Practise','练习'),has?td.n+' / '+S.perDay+' '+T('today','今天'):'',has],
   ['progress','',T('Progress','进度'),has&&bk?bk+' '+T('to redo','待重做'):'',has],
   ['track','',T('Track','路线'),'',has]];
- el.innerHTML=it.map(function(x){if(!x)return '<span class="sep" aria-hidden="true"></span>';
-  return '<button type="button" data-go="'+x[0]+'"'+(x[0]===V?' aria-current="step"':'')+(x[4]?'':' disabled')+'><b>'+(x[1]?'<i>'+x[1]+'</i>':'')+x[2]+'</b><small>'+(x[3]||'&nbsp;')+'</small></button>'}).join('')}
+ /* the buttons are drawn again on every change: keyboard focus stays on the step it was on */
+  var fgo=document.activeElement&&el.contains(document.activeElement)?document.activeElement.getAttribute('data-go'):null;
+  el.innerHTML=it.map(function(x){if(!x)return '<span class="sep" aria-hidden="true"></span>';
+  return '<button type="button" data-go="'+x[0]+'"'+(x[0]===V?' aria-current="step"':'')+(x[4]?'':' disabled')+'><b>'+(x[1]?'<i>'+x[1]+'</i>':'')+x[2]+'</b><small>'+(x[3]||'&nbsp;')+'</small></button>'}).join('');
+  if(fgo){var nb=el.querySelector('[data-go="'+fgo+'"]');if(nb&&!nb.disabled)nb.focus({preventScroll:true})}}
 function applyView(){
  if(!CH.length&&V!=='mats'&&V!=='goal'&&V!=='model')V='mats';
  document.querySelectorAll('#app > section[data-v]').forEach(function(sec){sec.hidden=sec.dataset.v!==V||(sec.id==='practice'&&!R)||(sec.id==='today'&&R)||sec.id==='review'});
  renderFlow()}
-function go(v,quiet){V=v;applyView();if(!quiet){var st=$('status');if(st)st.textContent=''}var ap=$('app');if(ap&&!quiet&&ap.scrollIntoView)ap.scrollIntoView({block:'start'})}
+function go(v,quiet){var was=document.activeElement,inFlow=was&&was.closest&&was.closest('#flow');V=v;applyView();if(!quiet){var st=$('status');if(st)st.textContent=''}
+ /* the button that was pressed may sit in a panel that is now hidden: keyboard focus goes to the heading of the panel that opened */
+ if(!quiet&&!inFlow){var hd=document.querySelector('#app > section[data-v="'+V+'"]:not([hidden]) h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}}var ap=$('app');if(ap&&!quiet&&ap.scrollIntoView)ap.scrollIntoView({block:'start'})}
 
 /* ---------- wrong-question book: what you missed or guessed, redone shuffled, printable ---------- */
 function book(){return S.bank.filter(function(x){return x.res===0&&!x.flag&&!x.done})}

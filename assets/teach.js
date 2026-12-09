@@ -9,7 +9,7 @@ function game(el,items,opts,unit){
     q.textContent=en?'Sort each one: '+L.slice(0,-1).join(', ')+' or '+L[n-1]+'?':'给每一项分类：'+L.slice(0,-1).join('、')+'，还是'+L[n-1]+'？'}}})();
  function draw(){
   if(i>=items.length){el.innerHTML='<div class="cnt">'+T({en:'Done',zh:'完成'})+'</div><p class="job">'+T({en:'You got '+sc+' of '+items.length+' on the first try.',zh:'你一次答对了 '+sc+' / '+items.length+' 题。'})+'</p><button class="btn" id="re_'+el.id+'">'+T({en:'Play again',zh:'再玩一次'})+'</button>';
-   $('re_'+el.id).onclick=function(){i=0;sc=0;draw()};return}
+   $('re_'+el.id).onclick=function(){i=0;sc=0;draw();var jp=el.querySelector('.job');if(jp){jp.tabIndex=-1;jp.focus({preventScroll:true})}};return}
   var j=items[i],tries=0;
   el.innerHTML='<div class="cnt">'+T({en:unit.en+' '+(i+1)+' of '+items.length,zh:unit.zh+' '+(i+1)+' / '+items.length})+'</div><p class="job">'+T(j)+'</p><div class="pills">'+opts.map(function(o){return '<button class="pill" data-k="'+o.k+'">'+T(o)+'</button>'}).join('')+'</div><div class="fb" role="status" aria-live="polite"></div>';
   var done=false;
@@ -37,7 +37,8 @@ function trace(el,steps){
   h+='<button class="btn pri" id="tb_'+el.id+'">'+(n>=steps.length?T({en:'Restart',zh:'重来'}):n===0?T({en:'Start →',zh:'开始 →'}):T({en:'Next step →',zh:'下一步 →'}))+'</button>';
   if(n>0&&steps[n-1].why)h+='<div class="note" style="margin-top:10px">'+T(steps[n-1].why)+'</div>';
   el.innerHTML=h;
-  $('tb_'+el.id).onclick=function(){n=n>=steps.length?0:n+1;draw()}}
+  /* the button is drawn again on every step: keyboard focus goes to the new one, not back to the top of the page */
+  $('tb_'+el.id).onclick=function(){n=n>=steps.length?0:n+1;draw();$('tb_'+el.id).focus({preventScroll:true})}}
  draw()}
 function init(){
  document.querySelectorAll('.runbtn').forEach(function(b){b.onclick=function(){var o=b.nextElementSibling;o.classList.toggle('show')}});

@@ -51,6 +51,8 @@ async function checkOne(browser, base, p, vp, lang) {
     if (!res || (res.status() >= 400 && p !== '404.html')) { add(fails, p, where, `did not load (HTTP ${res ? res.status() : 'none'})`); return; }
     await page.waitForTimeout(300);
     await Promise.all(sizes);
+    // Entrance animations (a fade-in on the landing page) end first: measured halfway, faded text fails the contrast rule on some nights and not on others.
+    await page.evaluate(() => Promise.race([new Promise(r => setTimeout(r, 4000)), Promise.all(document.getAnimations().filter(a => a.effect && Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished.catch(() => {})))]));
 
     // 1. axe-core
     await page.evaluate(src => { (0, eval)(src); }, axeSrc);
