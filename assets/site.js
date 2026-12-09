@@ -5,12 +5,13 @@
   function t(o){return '<span class="en" lang="en">'+o.en+'</span><span class="zh" lang="zh-Hans">'+o.zh+'</span>'}
   function done(){try{var v=JSON.parse(get(DONE,'{}'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}}
   var LAST='learn-last';
-  function jget(k,d){try{var v=JSON.parse(get(k,''));return v==null?d:v}catch(e){return d}}
+  /* A saved value of the wrong shape (null, a number, a list where a record is expected) counts as not saved. */
+  function jget(k,d){try{var v=JSON.parse(get(k,''));if(v==null)return d;if(d&&typeof d==='object'&&(typeof v!=='object'||Array.isArray(v)!==Array.isArray(d)))return d;return v}catch(e){return d}}
   var L0=get(KEY,(navigator.language||'').toLowerCase().indexOf('zh')===0?'zh':'en');if(L0!=='zh')L0='en';
   /* The page language follows EN/中文, so screen readers and search engines read it right. */
   function setLang(l){root.setAttribute('data-lang',l);root.lang=l==='zh'?'zh-Hans':'en'}setLang(L0);
   var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  root.setAttribute('data-theme',get(TH,'dark'));
+  root.setAttribute('data-theme',get(TH,'dark')==='light'?'light':'dark');
   /* Fonts: the reader's own system fonts (CSS --sans), so nothing loads from a font host and Chinese uses a native font. */
 
   function burst(x,y){if(calm)return;var e=['✨','⭐','💠','🎉','💫'];for(var i=0;i<14;i++){var s=document.createElement('span');s.className='pc';s.textContent=e[i%e.length];
@@ -48,7 +49,7 @@
     var top=document.createElement('header');top.className='top';
     function lk(h,tt,ic,en,zh){return '<a class="icon-btn eco-btn" href="'+h+'" title="'+tt+'" aria-label="'+tt+'">'+ic+'<span class="lbl"> <span class="en">'+en+'</span><span class="zh">'+zh+'</span></span></a>'}
     /* Three parts: the landing page (two choices, no menu), the study coach (its own About and How it works), and the tracks (About, How it works, Glossary). */
-    var nav=AREA==='landing'?'':AREA==='study'?'<a class="icon-btn menu-btn" href="'+P+'study/index.html" aria-label="Study coach · 学习教练">🎯 <span class="en">Study coach</span><span class="zh">学习教练</span></a><span class="sp"></span>'+lk(P+'study/about.html','About the coach · 关于学习教练','','About this site','关于本站')+lk(P+'study/how.html','How it works · 运作方式','🌐','How it works','运作方式'):
+    var nav=AREA==='landing'?'':AREA==='study'?'<a class="icon-btn menu-btn" href="'+P+'study/index.html" aria-label="Study coach · 学习教练">🎯 <span class="en">Study coach</span><span class="zh">学习教练</span></a><span class="sp"></span>'+lk(P+'study/about.html','About this site · 关于本站','','About this site','关于本站')+lk(P+'study/how.html','How it works · 运作方式','🌐','How it works','运作方式'):
       '<button class="icon-btn menu-btn" aria-label="Topics · 主题" aria-expanded="false" aria-controls="topics-nav">☰ <span class="en">Topics</span><span class="zh">主题</span></button><span class="sp"></span>'+lk(P+'about.html','About this site · 关于本站','','About this site','关于本站')+lk(P+'ecosystem.html','How it works · 运作方式','🌐','How it works','运作方式')+lk(P+'glossary.html','Glossary · 词汇表','📖','Glossary','词汇表');
     if(AREA==='landing')nav='<span class="sp"></span>';
     top.innerHTML='<a class="brand" href="'+P+'index.html"><b></b>TX Learns</a>'+nav+
@@ -77,10 +78,11 @@
       scrim=document.createElement('div');scrim.className='scrim';scrim.setAttribute('aria-hidden','true');document.body.appendChild(scrim);document.body.appendChild(side);
       var mb0=top.querySelector('.menu-btn'),tg0=function(o){side.inert=!o;side.classList.toggle('open',o);scrim.classList.toggle('on',o);mb0.setAttribute('aria-expanded',o);if(o)side.querySelector('.side-close').focus();else mb0.focus()};
       mb0.onclick=function(){tg0(!side.classList.contains('open'))};scrim.onclick=function(){tg0(false)};side.querySelector('.side-close').onclick=function(){tg0(false)};
-      document.addEventListener('keydown',function(e){if(side.classList.contains('open')&&e.key==='Escape')tg0(false)});
+      document.addEventListener('keydown',function(e){if(!side.classList.contains('open'))return;if(e.key==='Escape'){tg0(false);return}
+        if(e.key==='Tab'){var f=[].filter.call(side.querySelectorAll('a[href],button'),function(x){return !x.closest('[inert]')});if(!f.length)return;var a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
     }
     if(C&&side){
-      var NK='learn-nav',ns={};try{ns=JSON.parse(localStorage.getItem(NK)||'{}')}catch(e){}
+      var NK='learn-nav',ns=jget(NK,{});
       var list=(window.TRACKS&&window.TRACKS.length)?window.TRACKS:[{id:C.id,icon:'',title:C.title,href:'agentic-ai/index.html'}];
       side.innerHTML='<div class="side-top"><a class="side-all" href="../tracks.html">← '+t({en:'All tracks',zh:'所有路线'})+'</a><button type="button" class="side-close" aria-label="Close topics menu · 关闭主题菜单">✕</button></div>'+byDomain(list).map(function(g){
         /* subjects at the top level: a subject with several tracks is one group that opens to its tracks (open when it holds this track), a subject with one track is that track */
@@ -113,7 +115,7 @@
         if(o)opener=document.activeElement;
         var inside=side.contains(document.activeElement);
         side.inert=!o;side.classList.toggle('open',o);scrim.classList.toggle('on',o);mb.setAttribute('aria-expanded',o);
-        if(o){var fa=side.querySelector('.side-close');if(fa)fa.focus()}
+        if(o){var fa=side.querySelector('.side-close');if(fa)fa.focus();var cu=side.querySelector('a.cur');if(cu)cu.scrollIntoView({block:'center'})}
         else if(inside){var back=opener&&document.contains(opener)&&!opener.closest('.side')?opener:mb;back.focus()}};
       top.querySelector('.menu-btn').onclick=function(){tg()};scrim.onclick=function(){tg(false)};side.querySelector('.side-close').onclick=function(){tg(false)};
       /* Escape closes the drawer; Tab stays inside it while it is open. */
@@ -137,7 +139,7 @@
     /* lesson: "Updated" date from <meta name="updated"> (set by node scripts/check-pages.mjs --fix, never typed) */
     var um=document.querySelector('meta[name="updated"]'),hm=document.querySelector('main .meta');
     if(um&&hm&&/^\d{4}-\d\d-\d\d$/.test(um.content)){var ud=um.content.split('-'),MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      var us=document.createElement('span');us.className='updated';us.innerHTML=t({en:'Updated '+(+ud[2])+' '+MO[ud[1]-1]+' '+ud[0],zh:'更新于 '+ud[0]+' 年 '+(+ud[1])+' 月 '+(+ud[2])+' 日'});hm.appendChild(us)}
+      var us=document.createElement('span');us.className='updated';us.innerHTML='<time datetime="'+um.content+'">'+t({en:'Updated '+(+ud[2])+' '+MO[ud[1]-1]+' '+ud[0],zh:'更新于 '+ud[0]+' 年 '+(+ud[1])+' 月 '+(+ud[2])+' 日'})+'</time>';hm.appendChild(us)}
 
     var LV={1:{en:'Beginner',zh:'入门'},2:{en:'Intermediate',zh:'进阶'},3:{en:'Advanced',zh:'高级'}};
     /* journey: topic tabs + lesson cards */
@@ -283,8 +285,8 @@
         .then(function(){b.innerHTML=label},function(){b.innerHTML=t({en:'Could not download. Save each file above instead.',zh:'下载失败，请逐个保存上方文件。'})})
         .then(function(){b.disabled=false})});
     /* browser tab title follows the language: fixed pages by name, lessons from their own zh title */
-    var TZ={'index.html':'TX Learns – 中英双语互动学习','tracks.html':'选一条路线 | TX Learns','study/index.html':'学习教练 | TX Learns','study/about.html':'关于学习教练 | TX Learns','study/how.html':'学习教练如何运作 | TX Learns','ecosystem.html':'TX Learns 如何运作','glossary.html':'AI 词汇表 | TX Learns','about.html':'关于本站 | TX Learns'},TE=document.title;
-    function setTitle(){var zh=root.getAttribute('data-lang')==='zh',tl=C&&C.lessons?C.lessons.filter(function(l){return l.file===here})[0]:null,z=!C&&TZ[(AREA==='study'?'study/':'')+here]?TZ[(AREA==='study'?'study/':'')+here]:(tl&&tl.title&&tl.title.zh?tl.title.zh+' | TX Learns':(C&&!tl&&(here===''||here==='index.html')&&C.title&&C.title.zh?C.title.zh+' | TX Learns':''));document.title=zh&&z?z:TE}
+    var TZ={'index.html':'TX Learns – 中英双语互动学习','tracks.html':'选一条路线 | TX Learns','study/index.html':'学习教练 | TX Learns','study/about.html':'关于学习教练 | TX Learns','study/how.html':'学习教练如何运作 | TX Learns','ecosystem.html':'TX Learns 如何运作','glossary.html':'AI 词汇表 | TX Learns','about.html':'关于本站 | TX Learns','ai-map.html':'AI 部件关系图 | TX Learns'},TE=document.title;
+    function setTitle(){var zh=root.getAttribute('data-lang')==='zh',tl=C&&C.lessons?C.lessons.filter(function(l){return l.file===here})[0]:null,z=!C&&TZ[(AREA==='study'?'study/':'')+here]?TZ[(AREA==='study'?'study/':'')+here]:(tl&&tl.title&&tl.title.zh?tl.title.zh+' | TX Learns':(C&&!tl&&(here===''||here==='index.html')&&C.title&&C.title.zh?C.title.zh+' | TX Learns':''));if(!z&&TE.indexOf('Page not found')===0)z='找不到页面 | TX Learns';document.title=zh&&z?z:TE}
     setTitle();new MutationObserver(setTitle).observe(root,{attributes:true,attributeFilter:['data-lang']});
     /* detail cards start folded so the lesson itself comes first */
     function fold(el,en,zh){if(!el||!el.parentNode||el.parentNode.classList.contains('fold'))return;var dt=document.createElement('details'),sm=document.createElement('summary');dt.className='fold';sm.innerHTML=t({en:en,zh:zh});el.before(dt);dt.appendChild(sm);dt.appendChild(el)}
@@ -304,7 +306,7 @@
       set(LAST,JSON.stringify({t:C.id,f:here}));
       var cl=C.lessons[idx],tp=C.topics.filter(function(w){return w.n===cl.w})[0],tag0=document.querySelector('main .tag');
       if(tag0&&tp){var bc=document.createElement('nav');bc.className='crumbs';bc.setAttribute('aria-label','Breadcrumb · 面包屑');
-        bc.innerHTML='<a href="../tracks.html">'+t({en:'Tracks',zh:'路线'})+'</a> › <a href="index.html">'+t(C.title)+'</a> › <span>'+t(tp.title)+'</span>';tag0.before(bc)}
+        bc.innerHTML='<a href="../tracks.html">'+t({en:'Tracks',zh:'路线'})+'</a> <span aria-hidden="true">›</span> <a href="index.html">'+t(C.title)+'</a> <span aria-hidden="true">›</span> <span>'+t(tp.title)+'</span>';tag0.before(bc)}
       var pg=document.querySelector('.pager'),p=C.lessons[idx-1],n=C.lessons[idx+1];
       if(pg)pg.innerHTML=(p?'<a href="'+p.file+'"><small>← '+t({en:'Previous',zh:'上一课'})+'</small>'+t(p.title)+'</a>':'')+'<a class="back" href="index.html">'+t({en:'All lessons in this track',zh:'本路线所有课'})+'</a>'+(n?'<a class="next" href="'+n.file+'"><small>'+t({en:'Next',zh:'下一课'})+' →</small>'+t(n.title)+'</a>':'');
       /* "Was this lesson clear?": one tap, sent as an anonymous analytics event (lesson and yes/no only); the answer is kept on this device so it is asked once */
@@ -327,9 +329,9 @@
         endIO=new IntersectionObserver(function(es){atEnd=es[es.length-1].isIntersecting;clearTimeout(endT);if(atEnd)endT=setTimeout(fin,Math.max(0,MINREAD-(Date.now()-T0)))});endIO.observe(pg)}
       buildToc();
       var dock=document.createElement('nav');dock.className='dock';dock.setAttribute('aria-label','Lesson navigation · 本课导航');var RR=18,LL=2*Math.PI*RR;
-      dock.innerHTML='<button class="dk" data-a="m" title="Menu" aria-label="Open topics menu · 打开主题菜单">☰</button>'+(p?'<a class="dk" href="'+p.file+'" title="Previous" aria-label="Previous lesson · 上一课">‹</a>':'<span class="dk off" aria-hidden="true">‹</span>')+
+      dock.innerHTML='<button class="dk" data-a="m" title="Menu · 菜单" aria-label="Open topics menu · 打开主题菜单">☰</button>'+(p?'<a class="dk" href="'+p.file+'" title="Previous · 上一课" aria-label="Previous lesson · 上一课">‹</a>':'<span class="dk off" aria-hidden="true">‹</span>')+
         '<div class="dk ring" role="progressbar" aria-label="Reading progress · 阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg width="44" height="44" viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="'+RR+'"/><circle class="fg" cx="22" cy="22" r="'+RR+'" stroke-dasharray="'+LL+'" stroke-dashoffset="'+LL+'"/></svg><b>0</b></div>'+
-        (n?'<a class="dk" href="'+n.file+'" title="Next" aria-label="Next lesson · 下一课">›</a>':'<span class="dk off" aria-hidden="true">›</span>')+'<button class="dk" data-a="t" title="Top" aria-label="Back to top · 回到顶部">↑</button>';
+        (n?'<a class="dk" href="'+n.file+'" title="Next · 下一课" aria-label="Next lesson · 下一课">›</a>':'<span class="dk off" aria-hidden="true">›</span>')+'<button class="dk" data-a="t" title="Top · 顶部" aria-label="Back to top · 回到顶部">↑</button>';
       document.body.appendChild(dock);
       /* phone: hide the dock while scrolling down, show it when scrolling up or near the page end */
       var ly=window.scrollY,tk=0;window.addEventListener('scroll',function(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;var y=window.scrollY,end=y+innerHeight>=document.documentElement.scrollHeight-80;dock.classList.toggle('away',y>ly+6&&y>200&&!end&&innerWidth<=720);if(Math.abs(y-ly)>6)ly=y})},{passive:true});
@@ -337,9 +339,9 @@
       dock.querySelector('[data-a=t]').onclick=function(){window.scrollTo({top:0,behavior:calm?'auto':'smooth'})};
     }
     var fg=document.querySelector('.dock .fg'),rn=document.querySelector('.dock .ring b');
-    function onScroll(){var h=document.documentElement,pr=h.scrollTop/(h.scrollHeight-h.clientHeight||1);bar.style.width=(pr*100)+'%';
+    function onScroll(){var h=document.documentElement,pr=h.scrollTop/(h.scrollHeight-h.clientHeight||1);if(!bar.hidden)bar.style.width=(pr*100)+'%';
       if(fg){fg.style.strokeDashoffset=2*Math.PI*18*(1-pr);rn.textContent=Math.round(pr*100);rn.parentNode.setAttribute('aria-valuenow',Math.round(pr*100))}}
-    window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+    var osq=0;window.addEventListener('scroll',function(){if(!osq)osq=requestAnimationFrame(function(){osq=0;onScroll()})},{passive:true});onScroll();
 
     var codeN=0;
     /* code boxes: a Copy button, an optional file/language label (data-file, data-lang on the <pre>), and a keyboard-scrollable region */
@@ -351,10 +353,11 @@
       bar.innerHTML='<span class="codelab">'+lab+'</span><button type="button" class="codecopy">'+t({en:'Copy',zh:'复制'})+'</button>';
       w.appendChild(bar);w.appendChild(pre);
       pre.tabIndex=0;pre.setAttribute('role','region');pre.setAttribute('aria-label',(lab?lab+' · ':'')+'Code '+(++codeN)+' · 代码 '+codeN);
-      var b=bar.querySelector('.codecopy');
+      var cut=function(){w.classList.toggle('cut',pre.scrollWidth-pre.clientWidth-pre.scrollLeft>8)};pre.addEventListener('scroll',cut,{passive:true});addEventListener('resize',cut);setTimeout(cut,0);
+      var b=bar.querySelector('.codecopy');b.setAttribute('aria-live','polite');
       b.onclick=function(){var txt=pre.innerText.replace(/\n+$/,'');
         function ok(){b.innerHTML=t({en:'Copied ✓',zh:'已复制 ✓'});setTimeout(function(){b.innerHTML=t({en:'Copy',zh:'复制'})},1800)}
-        function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{if(!document.execCommand('copy'))throw 0;ok()}catch(e){b.innerHTML=t({en:'Press Ctrl+C',zh:'请按 Ctrl+C'})}ta.remove()}
+        function fb(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{if(!document.execCommand('copy'))throw 0;ok()}catch(e){var mac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);b.innerHTML=t({en:mac?'Press ⌘C':'Press Ctrl+C',zh:mac?'请按 ⌘C':'请按 Ctrl+C'})}ta.remove()}
         if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb()}});
 
     /* components */
@@ -398,7 +401,7 @@
       var ox=getComputedStyle(el).overflowX,oy=getComputedStyle(el).overflowY;
       if(!/(auto|scroll)/.test(ox+oy)||(el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1))return;
       if(el.querySelector(FOC))return;
-      el.setAttribute('data-sc','');el.tabIndex=0;el.setAttribute('role','region');
+      el.setAttribute('data-sc','');el.tabIndex=0;if(el.tagName!=='FIGURE')el.setAttribute('role','region');
       if(!el.getAttribute('aria-label'))el.setAttribute('aria-label','Scrollable content '+(++scN)+' · 可滚动内容 '+scN)})}
     var kbt;function kbLater(){clearTimeout(kbt);kbt=setTimeout(function(){kb();scrollers()},150)}
     if(window.MutationObserver)new MutationObserver(kbLater).observe(document.body,{childList:true,subtree:true});
@@ -430,10 +433,20 @@
       el.innerHTML='<h2><span class="en">Review <em>today</em></span><span class="zh">今日<em>复习</em></span></h2><ul class="rv-l">'+due.slice(0,3).map(function(r){return '<li><a href="'+P+esc(r.h)+'"><span class="en">'+esc(r.en)+'</span><span class="zh">'+esc(r.zh)+'</span></a></li>'}).join('')+'</ul>';el.hidden=false})();
     /* installable and readable offline: only on the live site over https, never in automated browsers */
     try{if(location.protocol==='https:'&&!navigator.webdriver){var ml=document.createElement('link');ml.rel='manifest';ml.href='/manifest.webmanifest';document.head.appendChild(ml);if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){})}}catch(e){}
+    /* Back from a lesson, the browser may show this page exactly as it was left (its back-forward cache): progress, ticks and the Continue button would be out of date, so a page that shows progress is loaded again. */
+    addEventListener('pageshow',function(e){if(e.persisted&&(hub||rsm||jr))location.reload()});
+    /* Paper: folded cards (the project card) are opened for printing and folded again afterwards. */
+    var popen=[];addEventListener('beforeprint',function(){popen=[].filter.call(document.querySelectorAll('main details'),function(x){return !x.open});popen.forEach(function(x){x.open=true})});addEventListener('afterprint',function(){popen.forEach(function(x){x.open=false});popen=[]});
+    /* "Now make it yours": the ticks of a lesson's checklist are kept on this device, like progress, so they are still there after a reload. */
+    if(C){var TK='learn-try',tks=jget(TK,{}),tkey=C.id+'/'+here,tbx=document.querySelectorAll('main .cl input[type=checkbox]');
+      (Array.isArray(tks[tkey])?tks[tkey]:[]).forEach(function(i){if(tbx[i])tbx[i].checked=true});
+      [].forEach.call(tbx,function(x){x.addEventListener('change',function(){var on=[];[].forEach.call(tbx,function(y,i){if(y.checked)on.push(i)});tks=jget(TK,{});if(on.length)tks[tkey]=on;else delete tks[tkey];set(TK,JSON.stringify(tks))})})}
+    /* The next page's HTML is fetched when the pointer rests on its link (Chromium's speculation rules; nothing runs until the reader goes there). Skipped on a data-saving connection, from disk and in automated browsers. */
+    try{if(/^https?:$/.test(location.protocol)&&!navigator.webdriver&&HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')&&!(navigator.connection&&navigator.connection.saveData)){var sr=document.createElement('script');sr.type='speculationrules';sr.textContent=JSON.stringify({prefetch:[{where:{and:[{href_matches:'/*'},{not:{href_matches:'/api/*'}},{not:{href_matches:'/packages/*'}}]},eagerness:'moderate'}]});document.head.appendChild(sr)}}catch(e){}
     document.querySelectorAll('[data-count]').forEach(countUp);
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:0,rootMargin:'0px 0px -8% 0px'});
     /* lesson pages: a thin reading line at the top of the screen */
-    if(document.querySelector('main > .pager')){var rl=document.createElement('i');rl.className='rdl';rl.setAttribute('aria-hidden','true');document.body.appendChild(rl);var rq=0,rd2=function(){rq=0;var h=document.documentElement,m=h.scrollHeight-h.clientHeight;rl.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')'};addEventListener('scroll',function(){if(!rq)rq=requestAnimationFrame(rd2)},{passive:true});rd2()}
+    if(document.querySelector('main > .pager')){/* the reading line stands in for the thin page bar, so only one of the two is drawn and moved */bar.hidden=true;var rl=document.createElement('i');rl.className='rdl';rl.setAttribute('aria-hidden','true');document.body.appendChild(rl);var rq=0,rd2=function(){rq=0;var h=document.documentElement,m=h.scrollHeight-h.clientHeight;rl.style.transform='scaleX('+(m>0?Math.min(1,h.scrollTop/m):0)+')'};addEventListener('scroll',function(){if(!rq)rq=requestAnimationFrame(rd2)},{passive:true});rd2()}
     document.querySelectorAll('main > h2,main > .card,main > .callout,main > .quiz,main > .stepper,main > .grid,main > .flow,main > .wfwrap,main > p,main > section,main > .track-list,main > .teach,main > .codebox,main > .try,main > .cl').forEach(function(e){e.classList.add('rv');io.observe(e)});
   });
 })();

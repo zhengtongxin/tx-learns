@@ -96,9 +96,11 @@ for (const p of all.filter(isLesson)) {
 const SITE = 'https://tx-learns.vercel.app/';
 const live = TR.flatMap(t => t.T.topics.flatMap(w => w.items).filter(x => x.file).map(x => ({ ...x, path: t.dir + '/' + x.file })));
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// A lesson's <lastmod> is its own updated date (stamped above), so a crawler can tell which lessons changed.
+const lastmod = u => { if (!/\/\d\d-[^/]+\.html$/.test(u)) return ''; let h = ''; try { h = readFileSync(new URL(u, root), 'utf8'); } catch {} const m = h.match(/<meta name="updated" content="(\d{4}-\d\d-\d\d)">/); return m ? `<lastmod>${m[1]}</lastmod>` : ''; };
 const want = {
   'sitemap.xml': '<?xml version="1.0" encoding="UTF-8"?>\n<!-- Made by node scripts/check-pages.mjs --fix from lessons.js. Do not edit by hand. -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    ['', 'ecosystem.html', 'glossary.html', 'ai-map.html', 'about.html', 'tracks.html', 'study/index.html', 'study/about.html', 'study/how.html', ...TR.map(t => t.dir + '/index.html'), ...live.map(x => x.path)].map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n') + '\n</urlset>\n',
+    ['', 'ecosystem.html', 'glossary.html', 'ai-map.html', 'about.html', 'tracks.html', 'study/index.html', 'study/about.html', 'study/how.html', ...TR.map(t => t.dir + '/index.html'), ...live.map(x => x.path)].map(u => `<url><loc>${SITE}${u}</loc>${lastmod(u)}</url>`).join('\n') + '\n</urlset>\n',
   // One file with every track's published lesson files and titles, so the tracks page and the "What next" card need no request per track.
   'tracks-index.js': '/* Made by node scripts/check-pages.mjs --fix from each <track>/lessons.js. Do not edit by hand. */\nwindow.TRACK_INDEX=' +
     JSON.stringify(Object.fromEntries(TR.map(t => { const items = t.T.topics.flatMap(w => w.items), pub = items.filter(x => x.file); return [t.dir, { topics: t.T.topics.length, total: items.length, files: pub.map(x => x.file), titles: Object.fromEntries(pub.map(x => [x.file, x.title])) }]; }))) + ';\n',
@@ -240,6 +242,9 @@ for (const m of moves) {
     // each lesson's own script (<track>/js/NN-slug.js) is versioned the same way
     h('/(' + TR.map(t => t.dir).join('|') + ')/js/(.+\\.js)', 'public, max-age=31536000, immutable'),
     h('/assets/fonts/(.+\\.woff2)', 'public, max-age=31536000, immutable'),
+    // any other script or style asked for with ?v=<content hash> (tracks.js, tracks-index.js, a track's lessons.js, the parts map): the address
+    // changes when the file does, so that copy never needs asking for again; the same file asked for without ?v= still revalidates
+    { source: '/(.*)\\.(js|css)', has: [{ type: 'query', key: 'v' }], headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     h('/assets/(.+\\.(?:svg|png|jpg|ico|webp))', 'public, max-age=3600, stale-while-revalidate=86400'),
   ], redirects: moves.filter(m => m && m.from && m.to).map(m => ({ source: m.from, destination: m.to, permanent: true })) };
   if (!want.redirects.length) delete want.redirects;

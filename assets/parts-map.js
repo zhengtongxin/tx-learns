@@ -25,7 +25,7 @@
   harness:{llm:['sees only what it lets in.','只看到它放进来的内容。'],agent:['runs inside it, one checked step at a time.','在它里面运行，每一步都受检查。'],rag:['is tested on whether it finds the right passages.','接受它的检验，看找得对不对。'],skill:['are allowed or blocked by it.','由它决定放行还是拦下。'],mcp:['can only reach the tools it approves.','只能连接它批准的工具。']}};
  var GO={llm:['understanding-ai/03-language-models.html','Language models','语言模型'],agent:['agentic-ai/01-agentic-workflow.html','Agentic workflow','智能体工作流'],rag:['ai-engineer/13-why-model-needs-documents.html','Why models need documents','模型为何需要文档'],skill:['ai-coder/08-mcp-skills-and-plugins.html','MCP, skills and plugins','MCP、技能与插件'],mcp:['agentic-ai/21-why-mcp.html','Why MCP exists','为什么需要 MCP'],harness:['ai-fde/07-what-a-harness-is.html','What a harness is','什么是 harness']};
  function go(k){var g=GO[k];return '<a class="go" href="'+B+g[0]+'">'+L('Deeper reading: '+g[1]+' →','进阶阅读：'+g[2]+' →')+'</a>'}
- function head(t1,t2,s1,s2){return '<h3>'+L(t1,t2)+'</h3><p class="sb">'+L(s1,s2)+'</p>'}
+ function head(t1,t2,s1,s2){return '<h2>'+L(t1,t2)+'</h2><p class="sb">'+L(s1,s2)+'</p>'}
  function arrow(){return '<span class="ar" aria-hidden="true">→</span>'}
  function cn(n){var s='';for(var i=0;i<n;i++)s+='<span aria-hidden="true">⇅</span>';return '<div class="cns c'+n+'">'+s+'</div>'}
  function nm(k){return L(NAME[k][0],NAME[k][1])}
