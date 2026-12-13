@@ -76,6 +76,17 @@ const read = f => { try { return readFileSync(f, 'utf8'); } catch { return ''; }
 const readJson = f => { try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; } };
 const dir = () => { const d = arg('dir', '/tmp/scope'); mkdirSync(d, { recursive: true }); return d; };
 
+// `?v=<hash>` is a generated cache version (check-pages --fix). Mask it so a change that only moves hashes is not read as a content change.
+// A GitHub patch has no ---/+++ file headers, so every line that starts with + or - is a change, including a removed
+// line whose own text starts with "-" (an SQL comment "-- note" is "--- note" in the patch).
+export function maskV(patch) {
+  const m = patch.replace(/\?v=[0-9a-f]{6,}/g, '?v=HASH');
+  const lines = m.split('\n').filter(l => /^[+-]/.test(l));
+  const minus = lines.filter(l => l[0] === '-').map(l => l.slice(1)).sort().join('\n');
+  const plus = lines.filter(l => l[0] === '+').map(l => l.slice(1)).sort().join('\n');
+  return minus === plus && lines.length ? '[only ?v= cache hashes changed (generated)]' : m;
+}
+
 async function prepare() {
   const pr = arg('pr'), D = dir();
   const p = await gh('GET', `/pulls/${pr}`);
@@ -92,13 +103,6 @@ async function prepare() {
   const branch = p.head.ref;
   const labels = (p.labels || []).map(l => l.name);
   // `?v=<hash>` is a generated cache version (check-pages --fix). Mask it so a change that only moves hashes is not read as a content change.
-  const maskV = patch => {
-    const m = patch.replace(/\?v=[0-9a-f]{6,}/g, '?v=HASH');
-    const lines = m.split('\n').filter(l => /^[+-][^+-]/.test(l) || /^[+-]$/.test(l));
-    const minus = lines.filter(l => l[0] === '-').map(l => l.slice(1)).sort().join('\n');
-    const plus = lines.filter(l => l[0] === '+').map(l => l.slice(1)).sort().join('\n');
-    return minus === plus && lines.length ? '[only ?v= cache hashes changed (generated)]' : m;
-  };
   const rows = files.map(f => {
     const patch = maskV(f.patch || '');
     // A page whose only change is a moved `?v=` hash (a shared file such as tracks.js changed) belongs to no area: it is generated.

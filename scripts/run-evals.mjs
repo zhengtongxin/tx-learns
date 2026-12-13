@@ -93,7 +93,10 @@ for (const c of JSON.parse(readFileSync(join(ROOT, 'evals/triage-cases.json'), '
 
 // ── 1c3. The scope guard's first answer (scripts/scope-guard.mjs tidyBlind): long is cut, not thrown away ──
 {
-  const { tidyBlind } = await import('./scope-guard.mjs');
+  const { tidyBlind, maskV } = await import('./scope-guard.mjs');
+  const hashMove = '@@ -1,2 +1,2 @@\n-<script src="a.js?v=0123abcd"></script>\n+<script src="a.js?v=89efcdab"></script>';
+  report('scope: a patch that only moves ?v= hashes is masked as generated', maskV(hashMove).startsWith('[only ?v='));
+  report('scope: a changed line that starts with "-" (an SQL comment) is not hidden by a hash move', !maskV(hashMove + '\n--- old note\n+-- new note').startsWith('[only ?v='));
   const { validate } = await import('./validate.mjs');
   const schema = JSON.parse(readFileSync(join(ROOT, 'schemas/scope-blind.schema.json'), 'utf8'));
   const long = tidyBlind({ summary: 'word '.repeat(300), changes: [...Array(30).keys()].map(i => `change ${i} ` + 'x'.repeat(300)).concat([{ change: 'an object line' }, 7]) }, schema);
