@@ -28,6 +28,8 @@ function tidy(s){
  ['stats','miss','used','days'].forEach(function(k){if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={}});
  Object.keys(s.stats).forEach(function(k){var v=s.stats[k];if(!v||typeof v!=='object'){delete s.stats[k];return}v.h=(Array.isArray(v.h)?v.h:[]).map(function(x){return x?1:0});v.n=num(v.n);v.c=num(v.c);v.last=num(v.last)});
  Object.keys(s.days).forEach(function(k){var v=s.days[k];if(!v||typeof v!=='object'){delete s.days[k];return}v.n=num(v.n);v.c=num(v.c)});
+ ['notes','noteTopic','noteTrack','ver','cname','ctext'].forEach(function(k){if(typeof s[k]!=='string')s[k]=''});
+ if(!Array.isArray(s.sums)||!s.sums.every(function(x){return typeof x==='string'}))delete s.sums;
  if(s.exam!=='custom'&&!EX.some(function(x){return x.id===s.exam}))s.exam='custom';
  if([5,10,20].indexOf(s.perDay)<0)s.perDay=10;if(s.goal!=='exam')s.goal='understand';if(s.model!=='better')s.model='light';
  return s}
@@ -40,7 +42,7 @@ function exam(){
  var e=EX.filter(function(x){return x.id===S.exam})[0]||EX[0];return {e:e,v:e.versions.filter(function(v){return v.id===S.ver})[0]||e.versions[0]}}
 function useExam(){return S.goal==='exam'&&exam().v.domains.length>0}
 function areas(){
- if(useExam()){var d=exam().v.domains;var out=d.map(function(x){return {id:'x:'+x.id,name:x.name,w:x.weight,kw:x.kw,tasks:x.tasks,dom:x.name.en,lessons:x.lessons}});
+ if(useExam()){var d=exam().v.domains,cu=S.exam==='custom';var out=d.map(function(x){return {id:'x:'+x.id,name:cu?{en:esc(x.name.en),zh:esc(x.name.zh)}:x.name,rn:x.name,w:x.weight,kw:x.kw,tasks:x.tasks,dom:x.name.en,lessons:x.lessons}});
   /* passages whose words match no area are still practised, under "Other" (a tenth of the drill; never in a mini exam, which follows the official shares) */
   if(CH.some(function(c){return c.area===OTHER})){var tw=0;out.forEach(function(a){tw+=a.w});out.push({id:OTHER,name:{en:'Other',zh:'其他'},w:Math.max(1,Math.round(tw/10)),other:true})}
   return out}
@@ -160,7 +162,7 @@ async function pump(){
    var ch=slot.chunk?CH.filter(function(c){return c.id===slot.chunk})[0]:Lg.pick(CH,slot.area,S.miss,S.used,Math.random);if(!ch)break;
    var a=areas().filter(function(x){return x.id===slot.area})[0]||{},ex=useExam();
    var pl=pageLang(),mu=ex&&tries===0&&slot.multi;
-   try{var raw=await ENG.chat(Lg.prompt({multi:mu,text:ch.text,lang:pl,srcLang:Lg.lang(ch.text),exam:ex?exam().e.name[pl]+(exam().v.label[pl]?' ('+(pl==='zh'?'考纲：':'outline: ')+exam().v.label[pl]+')':''):'',domain:(a.name&&a.name[pl])||a.dom||'',tasks:a.tasks||''}),{onTok:tick});
+   try{var raw=await ENG.chat(Lg.prompt({multi:mu,text:ch.text,lang:pl,srcLang:Lg.lang(ch.text),exam:ex?exam().e.name[pl]+(exam().v.label[pl]?' ('+(pl==='zh'?'考纲：':'outline: ')+exam().v.label[pl]+')':''):'',domain:((a.rn||a.name||{})[pl])||a.dom||'',tasks:a.tasks||''}),{onTok:tick});
     var q=Lg.parseQuestion(raw,mu);if(q&&!Lg.inLang(q,pl))q=null;
     /* second opinion: the model answers its own question from the passage without the key; a clear disagreement drops the question */
     if(q&&r.items.concat(S.bank.slice(-30)).some(function(x){return x.chunk===ch.id&&x.lang===pl&&Lg.similar(q,x)})){q=null;r.dup=(r.dup||0)+1}
@@ -307,7 +309,7 @@ function renderAll(keepPractice){var ap=$('app');if(ap){if(CH.length)ap.setAttri
 /* ---------- one flow: a bar of steps, and only the panel you are on ---------- */
 var V='mats';
 function modelReady(){return !!ENG&&!!(window.__coachTestEngine||ENGID)}
-function goalLabel(){return S.goal==='exam'?((S.exam==='custom'?(S.cname||'').trim():exam().e.name[pageLang()])||T('Exam','考试')):T('Understand','弄懂资料')}
+function goalLabel(){return S.goal==='exam'?((S.exam==='custom'?esc((S.cname||'').trim()):exam().e.name[pageLang()])||T('Exam','考试')):T('Understand','弄懂资料')}
 function renderFlow(){
  var el=$('flow');if(!el)return;var has=CH.length>0,td=today(),bk=book().length;
  var it=[['mats','1 ',T('Material','资料'),has?S.mats.length+' '+T('files','个文件'):T('add files','添加文件'),1],
@@ -332,7 +334,7 @@ function go(v,quiet){var was=document.activeElement,inFlow=was&&was.closest&&was
 
 /* ---------- wrong-question book: what you missed or guessed, redone shuffled, printable ---------- */
 function book(){return S.bank.filter(function(x){return x.res===0&&!x.flag&&!x.done})}
-function syncOrig(it){if(!it.orig)return;if(it.res===1&&!it.guess)it.orig.done=1;else if(it.res===0||it.guess){it.orig.done=0;if(!it.again){it.again=1;it.orig.again=(it.orig.again||0)+1}}}
+function syncOrig(it){if(!it.orig)return;if(it.res===1&&!it.guess)it.orig.done=1;else if(it.res==null)it.orig.done=0;else if(it.res===0||it.guess){it.orig.done=0;if(!it.again){it.again=1;it.orig.again=(it.orig.again||0)+1}}}
 function renderBook(){
  var el=$('book');if(!el)return;var b=book(),rep=b.filter(function(x){return x.again>0}).length;
  if(!b.length){el.innerHTML='<p class="meta">'+T('Nothing here yet. Questions you miss, or guess right, are kept here so you can redo them.','这里还没有内容。你答错或蒙对的题会留在这里，方便重做。')+'</p>';return}
@@ -355,7 +357,7 @@ function defTopic(){return (S.noteTopic||'').trim()||(S.exam==='custom'?(S.cname
 function trackChoices(){return (window.TRACKS||[]).map(function(t){return {id:t.id,en:t.title.en,zh:t.title.zh}})}
 function shareBody(o){
  o=o||{};
- var weak=areas().map(function(a){var v=Lg.strength(hist(a.id));return {n:a.name.en,p:v==null?null:Math.round(v*100)}}).filter(function(a){return a.p!=null}).sort(function(a,b){return a.p-b.p});
+ var weak=areas().map(function(a){var v=Lg.strength(hist(a.id));return {n:(a.rn||a.name).en,p:v==null?null:Math.round(v*100)}}).filter(function(a){return a.p!=null}).sort(function(a,b){return a.p-b.p});
  var topic=defTopic(),tr=S.noteTrack||'new',dg=CH.length?Lg.digest(CH,S.mats,{titles:o.titles,terms:o.terms}):{outline:[],terms:[]},t,sec='';
  if(useExam()){var x=exam();sec+='\n## Exam areas\n'+x.v.domains.map(function(a){return '- '+a.name.en+': '+a.weight+'%'}).join('\n')+'\n'}
  if(dg.outline.some(function(m){return m.titles.length}))sec+='\n## Outline of my material (the first line of each passage, cut short)\n'+dg.outline.filter(function(m){return m.titles.length}).map(function(m){return '### Material '+m.n+' ('+m.kind+')\n'+m.titles.map(function(x,i){return (i+1)+'. '+x}).join('\n')}).join('\n\n')+'\n';
