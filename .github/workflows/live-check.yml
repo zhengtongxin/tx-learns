@@ -1,7 +1,11 @@
 # Product engineer agent (the live check): after every merge into main (the live site), it waits for Vercel to finish
 # the production deploy, then a script opens every page, lesson, link and file on the live site, renders each page
 # in a headless browser on a desktop and a phone, switches it to 中文 and checks the topic and lesson counts against
-# lessons.js. No AI. Only real breakage counts; product notes (slow pages, a phone layout wider than the screen,
+# lessons.js. After a merge that is a quick check: the pages the merge changed plus a small sample, because every
+# request counts against the hosting plan's monthly limit. The full check of every page runs once a week and by hand.
+# A merge that changes nothing on the site (only scripts, workflows or notes) is not checked: Vercel does not deploy it
+# either (`ignoreCommand` in vercel.json). Both read what is left off the site from .vercelignore.
+# No AI. Only real breakage counts; product notes (slow pages, a phone layout wider than the screen,
 # missing 中文) are reported but never roll anything back.
 # Merges are made by the auto-merge workflow with the workflow token, which starts no push run, so auto-merge starts
 # this check by hand with `merge` (the merge commit) and `before` (main before it): that run may roll back.
@@ -14,6 +18,9 @@ name: Live check
 on:
   push:
     branches: [main]
+  schedule:
+    # The full check, every page: Sunday 3:17 AM in Malaysia.
+    - cron: '17 19 * * 6'
   workflow_dispatch:
     inputs:
       url:
@@ -31,6 +38,7 @@ on:
 permissions:
   contents: read
   deployments: read
+  actions: read
 concurrency:
   # A second run waits for the first instead of cancelling it.
   group: live-check
@@ -57,7 +65,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
-      state: ${{ steps.run.outputs.state }}
+      # idle = nothing on the site changed, so nothing was checked; the last real result stays.
+      state: ${{ steps.plan.outputs.skip == '1' && 'idle' || steps.run.outputs.state }}
       summary: ${{ steps.run.outputs.summary }}
       deploy: ${{ steps.deploy.outputs.state }}
       prev: ${{ steps.prev.outputs.state }}
@@ -72,10 +81,31 @@ jobs:
         with:
           # The merged commit on main: its lessons.js is the list the live site must match.
           ref: ${{ inputs.merge || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+      - name: What to check
+        id: plan
+        env:
+          MERGED: ${{ github.event_name == 'push' || inputs.merge != '' || inputs.sha != '' }}
+          BEFORE: ${{ inputs.before || github.event.before }}
+        run: |
+          # A weekly run or a plain manual run checks everything.
+          [ "$MERGED" = true ] || { echo "Full check"; exit 0; }
+          since=$(git rev-parse -q --verify "${BEFORE:-none}^{commit}" || git rev-parse "$SHA^1")
+          # A check that was replaced while it waited never ran: start from the last one that finished, if that is further back.
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/live-check.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty' || true)
+          if [ -n "$last" ] && git merge-base --is-ancestor "$last" "$since" 2>/dev/null; then since=$last; fi
+          mapfile -t served < <(echo .; sed -n 's/^[^#]/:!&/p' .vercelignore)
+          if git diff --quiet "$since" HEAD -- "${served[@]}"; then
+            echo "Nothing on the site changed since ${since:0:7}, so there is nothing to check."; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Vercel deploys only commits that change the site, so wait for the newest of those.
+          deploy=$(git log -1 --first-parent -m --format=%H HEAD -- "${served[@]}")
+          echo "Quick check since ${since:0:7}, deploy ${deploy:0:7}"
+          { echo "since=$since"; echo "deploy=$deploy"; } >> "$GITHUB_OUTPUT"
       - name: How the site was before this merge
         id: prev
         run: |
@@ -83,7 +113,9 @@ jobs:
           echo "Last live check: ${st:-none}"; echo "state=$st" >> "$GITHUB_OUTPUT"
       - name: Wait for Vercel to finish the production deploy
         id: deploy
-        if: github.event_name == 'push' || inputs.sha != '' || inputs.merge != ''
+        if: steps.plan.outputs.deploy != ''
+        env:
+          SHA: ${{ steps.plan.outputs.deploy }}
         run: |
           # Up to 15 minutes. If Vercel never reports, the check still runs and compares the live lesson list.
           for i in $(seq 1 30); do
@@ -98,6 +130,7 @@ jobs:
           echo "state=timeout" >> "$GITHUB_OUTPUT"
           echo "::warning::Vercel did not report a finished deploy within 15 minutes; checking anyway"
       - name: Cache the headless browser
+        if: steps.plan.outputs.skip != '1'
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
@@ -105,6 +138,7 @@ jobs:
             ${{ runner.temp }}/pw
           key: pw-1.49.1-${{ runner.os }}
       - name: Install a headless browser
+        if: steps.plan.outputs.skip != '1'
         run: |
           [ -x "$RUNNER_TEMP/pw/node_modules/.bin/playwright" ] || npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/pw" playwright@1.49.1
           # A cache hit already holds the browser; only install it (and its system libraries) when it cannot start.
@@ -112,22 +146,27 @@ jobs:
             && echo "Browser from cache" || "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
       - name: Check the live site
         id: run
+        if: steps.plan.outputs.skip != '1'
         env:
+          SINCE: ${{ steps.plan.outputs.since }}
           PLAYWRIGHT_DIR: ${{ runner.temp }}/pw
         run: |
-          set +e; node scripts/live-check.mjs --base "$SITE" --wait 300 --out /tmp/live-check.json; code=$?; set -e
+          set +e; node scripts/live-check.mjs --base "$SITE" ${SINCE:+--since "$SINCE"} --wait 300 --out /tmp/live-check.json; code=$?; set -e
           node -e 'const r=require("/tmp/live-check.json");console.log("summary="+r.summary.replace(/\n/g," "))' >> "$GITHUB_OUTPUT" || echo "summary=The live check could not finish." >> "$GITHUB_OUTPUT"
           if [ "$code" = 0 ]; then echo "state=ok" >> "$GITHUB_OUTPUT"; elif [ "$code" = 1 ]; then echo "state=flag" >> "$GITHUB_OUTPUT"; else echo "state=fail" >> "$GITHUB_OUTPUT"; fi
           [ "$code" -le 1 ]
       - name: Is this still the newest merge?
         id: newest
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.plan.outputs.skip != '1' }}
         run: |
           # A later merge may have gone live while this check waited its turn; the site then holds more than this commit's lists, and blaming this merge would be wrong.
           head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha || true)
-          if [ -z "$head" ] || [ "$head" = "$SHA" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "A newer merge ($head) is on main, so this result can not be blamed on $SHA."; echo "yes=0" >> "$GITHUB_OUTPUT"; fi
+          # A newer merge that changes nothing on the site is not checked by itself, so this result still stands.
+          same=; mapfile -t served < <(echo .; sed -n 's/^[^#]/:!&/p' .vercelignore)
+          if [ -n "$head" ] && git fetch -q origin main && git diff --quiet "$SHA" "$head" -- "${served[@]}"; then same=1; fi
+          if [ -z "$head" ] || [ "$head" = "$SHA" ] || [ -n "$same" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "A newer merge ($head) is on main, so this result can not be blamed on $SHA."; echo "yes=0" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.plan.outputs.skip != '1' }}
         with:
           name: live-check
           path: /tmp/live-check.json
@@ -135,7 +174,7 @@ jobs:
       - name: Tell TX on Telegram
         # Not when the rollback job takes over (it sends the one message), and not on a cancelled run.
         if: >-
-          ${{ !cancelled() && steps.run.outputs.state != 'ok' && steps.newest.outputs.yes != '0' &&
+          ${{ !cancelled() && steps.plan.outputs.skip != '1' && steps.run.outputs.state != 'ok' && steps.newest.outputs.yes != '0' &&
               !((github.event_name == 'push' || inputs.merge != '') && steps.run.outputs.state == 'flag' && steps.prev.outputs.state == 'ok' && steps.deploy.outputs.state == 'success' && steps.newest.outputs.yes == '1') }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
