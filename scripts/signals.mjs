@@ -72,15 +72,19 @@ export async function pick({ ideas = true } = {}) {
     const key = `quality:${pages.slice(0, 3).join(',')}`;
     if (pages.length && fresh(key)) return { kind: 'quality', key, files: pages.slice(0, 3), text: `The weekly quality check found these problems (open issue "Quality check"):\n\n${short((q.body || '').replace(/\n{3,}/g, '\n\n'), 3000)}\n\nFix only the problems on the listed pages. Do not touch anything else.` };
   }
+  // News (a retired model, a changed fact) and real readers' "not clear" answers are stronger and more time-bound than the intern's
+  // weak scores (60+ lessons sit at 6): they go first, or they would expire (30 days) behind a reader backlog that never empties.
+  const ideaState = ideas ? await rawFile('signals/ideas.json') : {};
+  const urgent = pendingIdeas(ideaState).find(i => i.role === 'news' || i.role === 'readers');
   const reader = (await rawFile('signals/reader.json')).lessons || {};
-  const low = Object.entries(reader).filter(([f, v]) => v.score < LOW && existsSync(join(ROOT, f)) && fresh(`reader:${f}`, READER_REST_DAYS)).sort((a, b) => a[1].score - b[1].score)[0];
+  const low = urgent ? null :Object.entries(reader).filter(([f, v]) => v.score < LOW && existsSync(join(ROOT, f)) && fresh(`reader:${f}`, READER_REST_DAYS)).sort((a, b) => a[1].score - b[1].score)[0];
   if (low) {
     const [file, v] = low;
     const js = file.replace(/^([^/]+)\/(\d\d-[^.]+)\.html$/, '$1/js/$2.js');
     return { kind: 'reader', key: `reader:${file}`, files: [file, ...(existsSync(join(ROOT, js)) ? [js] : [])], text: `The intern agent (reads lessons as a newcomer to AI) scored ${file} ${v.score}/10 and found these confusing parts:\n${v.confusing.map(c => `- ${c.where}: ${c.why}`).join('\n')}\n\nFix only those parts: small wording changes, a missing step or an unexplained term, in both English and 中文. Keep the story, the structure and the lesson's own voice. Do not touch what was not flagged.` };
   }
   if (!ideas) return null;
-  const idea = pendingIdeas(await rawFile('signals/ideas.json'))[0];
+  const idea = urgent || pendingIdeas(ideaState)[0];
   if (idea) {
     const js = idea.file.replace(/^([^/]+)\/(\d\d-[^.]+)\.html$/, '$1/js/$2.js');
     return { kind: 'idea', key: `idea:${idea.id}`, files: [idea.file, ...(js !== idea.file && existsSync(join(ROOT, js)) ? [js] : [])], text: (idea.role === 'readers' ? `Real readers answered "Was this lesson clear?" on ${idea.file}. ${idea.why}\nThey did not say which part. Read the lesson as someone new to AI and find the one or two places most likely to lose them: a term used before it is explained, a step that jumps, an example that does not match the point.\n\nCheck it` : idea.role === 'news' ? `The news agent read an official AI source (${idea.source}) that may make ${idea.file} out of date: ${idea.title}\nWhy: ${idea.why}\n\nYou cannot browse, so use only what the idea states, never facts from memory; where a fact changed, say it plainly with the month, and keep the lesson's story. Check it` : `The ${idea.role.replace(/-/g, ' ')} agent looked at ${idea.file} and suggests: ${idea.title}\nWhy: ${idea.why}\n\nCheck it`) + ` on closer reading first. If it is not real, or not clearly better, change nothing. Otherwise make just that one focused change, in both English and 中文 where text is involved.` };
