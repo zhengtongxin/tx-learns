@@ -229,8 +229,8 @@
     addEventListener('hashchange',function(){if(!hub)return;drawHub();scrollTo(0,document.getElementById('topics')?document.getElementById('topics').offsetTop-20:0);/* the card that was clicked is gone: keyboard focus goes to the new heading, not back to the top of the page */var hd=hub.querySelector('.dom-h')||document.querySelector('#topics h2');if(hd){hd.setAttribute('tabindex','-1');hd.focus({preventScroll:true})}});
     function canStore(){try{localStorage.setItem('learn-t','1');localStorage.removeItem('learn-t');return true}catch(e){return false}}
     function drawResume(){
-      var T=window.TRACKS,tot=0,fin=0,hasP=false,lookup={};
-      T.forEach(function(c){tot+=c.published||0;var k=count(c.id,c.files);fin+=k;if(k)hasP=true;(c.files||[]).forEach(function(f,i){lookup[c.id+'/'+f]={c:c,f:f,t:c.titles[f]}})});
+      var T=window.TRACKS,tot=0,fin=0,hasP=false;
+      T.forEach(function(c){tot+=c.published||0;var k=count(c.id,c.files);fin+=k;if(k)hasP=true});
       /* where to continue: the lesson you were on, else the next unfinished one in that track, else the first unfinished one anywhere */
       var last=jget(LAST,null),go=null,ci=-1;
       if(last){T.forEach(function(c,i){if(c.id===last.t)ci=i})}
