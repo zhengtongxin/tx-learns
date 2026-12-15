@@ -371,9 +371,9 @@ html[data-theme=light] .guard .tags i{color:color-mix(in srgb,var(--h) 35%,var(-
      runs:['After preview deployments, or manually.','预览部署完成后，或手动运行。'],
      output:['A status and PR comment, not a required merge check.','检查状态与 PR 评论，不是合并的必需检查。']},
     {id:'live-check',hue:'#a3e635',on:['after each merge','每次合并后'],tg:['only when something is off or rolled back','只在有问题或回滚时'],en:'Product engineer agent',zh:'产品工程师 agent',
-     den:'Checks live pages, links and scripts after deployment.',
-     dzh:'部署后检查线上页面、链接和脚本。',
-     runs:['After merges, or manually.','合并后，或手动运行。'],
+     den:'Checks the changed pages and a small sample after each merge, and every page once a week.',
+     dzh:'每次合并后检查改动的页面和少量抽样，每周检查一次所有页面。',
+     runs:['After merges, weekly, or manually.','合并后、每周，或手动运行。'],
      output:['A report; a rollback PR only if a merge broke a healthy site, not for layout issues.','检查报告；只有合并弄坏原本正常的网站才开回滚 PR，版式问题不回滚。']},
     {id:'scope-guard',hue:'#38bdf8',on:['every PR, once','每个 PR，一次'],tg:['only on a problem (via auto-merge)','只在出问题时（经由自动合并）'],en:'Change control agent',zh:'变更管控 agent',
      den:'Checks that changes match the request and stay within allowed file areas.',
@@ -562,7 +562,7 @@ html[data-theme=light] .guard .tags i{color:color-mix(in srgb,var(--h) 35%,var(-
     // after each merge: the live check agent opens the real site and rolls the merge back if it broke the site;
     // the recall agent quizzes me every Sunday
     var Q=geo(N.quality),LV=geo(N.live),LC=geo(N.livecheck),RC=geo(N.recall),RD=geo(N.readers);
-    o+=e('ck','M'+LC.x+','+LC.t+' V'+(LV.b+2),'live-check','5')+lab(LC.x-8,LC.t-8,'checks every page','检查每一页','end','live-check','5');
+    o+=e('ck','M'+LC.x+','+LC.t+' V'+(LV.b+2),'live-check','5')+lab(LC.x-8,LC.t-8,'checks the live site','检查线上网站','end','live-check','5');
     var ry=f(M.b+17),rx=f(M.x+40);o+=e('lp','M'+f(LC.l+24)+','+LC.t+' V'+ry+' H'+rx+' V'+(M.b+2),'live-check','5')+lab(Q.x-8,LC.t-8,'rolls back a bad merge','回滚坏合并','end','live-check','5');
     o+=e('ck','M'+RC.x+','+RC.t+' V'+(RD.b+2),'recall','5')+lab(RC.x-8,(RD.b+RC.t)/2+4,'weekly: what to review','每周：该复习什么','end','recall','5');
     // the UI check agent clicks through each preview and reports back on the PR

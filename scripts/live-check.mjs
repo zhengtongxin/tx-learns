@@ -13,10 +13,18 @@
 // Only real breakage counts as a problem. A word like "undefined" or "NaN" counts only when a script put it on the
 // page: a lesson that teaches those words has them in its own HTML or its own script (js/NN-slug.js) too. Each broken page is opened a second time
 // before it counts, so one slow load never rolls back a merge.
-// Usage: node scripts/live-check.mjs --base https://tx-learns.vercel.app/ [--wait 300] [--out live-check.json] [--concurrency 5]
+// Two sizes, because every request counts against the hosting plan's monthly limit:
+//   quick (--since <commit>)  what that commit..HEAD changed, plus a small sample (the main pages and a few others that
+//                             differ from commit to commit). Used after every merge. Pages that changed only in generated
+//                             lines (the ?v= hashes) count as unchanged. Links to files in this checkout are not requested.
+//   full (no --since)         every page, lesson, link and file. Used once a week and by hand.
+// Usage: node scripts/live-check.mjs --base https://tx-learns.vercel.app/ [--since <commit>] [--plan] [--wait 300] [--out live-check.json] [--concurrency 5]
+//        --plan prints the pages that would be checked and opens nothing.
 // Env: PLAYWRIGHT_DIR is a folder where `playwright` is installed, if it is not resolvable from here.
 // Exit code: 0 all good, 1 something is off (listed in the output), 2 the check itself broke.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { join, resolve, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -26,6 +34,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = (arg('base', process.env.SITE || 'https://tx-learns.vercel.app/')).replace(/\/?$/, '/');
 const WAIT = +arg('wait', 300);
 const OUT = arg('out', 'live-check.json');
+const SINCE = arg('since', ''), PLAN = process.argv.includes('--plan');
+const SHELL = ['index.html', 'ecosystem.html', 'glossary.html', 'about.html', 'tracks.html', 'study/index.html', 'study/about.html', 'study/how.html'];
+const CHANGED_MAX = 60, SAMPLE = 12; // quick check: changed pages at most, and unchanged pages besides the main ones
 const issues = [], notes = [], product = [];
 const html = new Map(); // each page's own HTML, to tell a lesson's words from a script's broken output
 const bad = (page, what) => issues.push({ page, what });
@@ -37,6 +48,38 @@ async function pool(items, fn, n = CONC) {
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } }));
   return out;
 }
+
+const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
+// A page without the lines check-pages.mjs --fix writes: two versions that match here read the same to a visitor.
+const plain = t => t.replace(/\?v=[0-9a-f]{6,}/g, '').split('\n').filter(l => !/<meta name="updated"|<link rel="canonical"|<script type="application\/(ld\+)?json"/.test(l)).join('\n');
+// The same commit always gives the same order, and the next commit a different one, so the sample moves around the site.
+const shuffled = (list, seed) => list.map(p => [createHash('sha1').update(seed + p).digest('hex'), p]).sort().map(x => x[1]);
+// Quick check: the pages to open and the lesson lists to wait for.
+function quick(all, dirs) {
+  const head = git('rev-parse', 'HEAD').trim(), known = new Set(all);
+  const files = git('diff', '--name-only', '--no-renames', SINCE, 'HEAD').split('\n').filter(Boolean);
+  const changed = new Set();
+  for (const f of files) {
+    if (known.has(f)) {
+      let before = ''; try { before = git('show', `${SINCE}:${f}`); } catch {} // a new page has no earlier version
+      if (plain(before) !== plain(readFileSync(join(ROOT, f), 'utf8'))) changed.add(f);
+    }
+    const js = /^([\w-]+)\/js\/(.+)\.js$/.exec(f), list = /^([\w-]+)\/lessons\.js$/.exec(f);
+    if (js && known.has(`${js[1]}/${js[2]}.html`)) changed.add(`${js[1]}/${js[2]}.html`);
+    if (list && known.has(`${list[1]}/index.html`)) changed.add(`${list[1]}/index.html`);
+  }
+  const touched = shuffled([...changed].filter(p => !SHELL.includes(p)), head).slice(0, CHANGED_MAX);
+  const sample = shuffled(all.filter(p => !SHELL.includes(p) && !changed.has(p)), head).slice(0, SAMPLE);
+  const pages = [...SHELL, ...touched, ...sample], lists = new Set(files.filter(f => /^[\w-]+\/lessons\.js$/.test(f)).map(f => f.split('/')[0]));
+  for (const p of pages) if (dirs.has(p.split('/')[0])) lists.add(p.split('/')[0]);
+  return { pages, lists, changed: changed.size };
+}
+// In this checkout and deployed (.vercelignore keeps notes, scripts and *.md off the site), so the live site has it too.
+const deployed = u => {
+  const path = decodeURIComponent(new URL(u).pathname).replace(/^\//, '').replace(/(^|\/)$/, '$1index.html');
+  if (/\.md$|^(inbox|scripts|\.github)\/|^banned-words\.txt$/.test(path)) return false;
+  return existsSync(join(ROOT, path)) && statSync(join(ROOT, path)).isFile();
+};
 
 async function get(url) {
   for (let i = 0; i < 3; i++) {
@@ -51,9 +94,14 @@ try {
   const total = TR.reduce((n, t) => n + t.T.topics.reduce((m, w) => m + w.items.length, 0), 0);
   const topicCount = TR.reduce((n, t) => n + t.T.topics.length, 0);
 
+  const all = [...SHELL, ...TR.map(t => t.dir + '/index.html'), ...lessons.map(l => l.path)];
+  const q = SINCE ? quick(all, new Set(TR.map(t => t.dir))) : null;
+  const pages = q ? q.pages : all;
+  if (PLAN) { console.log(`${q ? 'quick' : 'full'}: ${pages.length} of ${all.length} pages${q ? `, ${q.changed} changed` : ''}\n${pages.join('\n')}`); process.exit(0); }
+
   // 1. Wait for the released lesson list to be live.
   const t0 = Date.now();
-  for (const t of TR) {
+  for (const t of q ? TR.filter(t => q.lists.has(t.dir)) : TR) {
   const lf = t.dir + '/lessons.js', localList = readFileSync(join(ROOT, lf), 'utf8');
   let live;
   while (true) {
@@ -68,7 +116,6 @@ try {
   }
 
   // 2. Pages, lessons and every link in them.
-  const pages = ['index.html', 'ecosystem.html', 'glossary.html', 'about.html', 'tracks.html', 'study/index.html', 'study/about.html', 'study/how.html', ...TR.map(t => t.dir + '/index.html'), ...lessons.map(l => l.path)];
   const links = new Map();
   const fetched = await pool(pages, p => get(BASE + p));
   for (const [k, p] of pages.entries()) {
@@ -82,6 +129,7 @@ try {
       const u = new URL(raw, BASE + p);
       if (u.origin !== new URL(BASE).origin || u.pathname.startsWith('/api/')) continue;
       u.hash = '';
+      if (q && deployed(u.href)) continue;
       if (!links.has(u.href)) links.set(u.href, p);
     }
   }
@@ -186,9 +234,9 @@ try {
   if (product.length) notes.push(...product.slice(0, 12).map(x => `product note: ${x}`));
 
   const summary = issues.length
-    ? `${issues.length} problem${issues.length > 1 ? 's' : ''} on the live site: ${issues.slice(0, 2).map(i => `${i.page} ${i.what}`).join('; ')}.`
-    : `Live site looks right: ${pages.length} pages, ${links.size} links and files, ${lessons.length} lessons, counts match, 中文 and phone checked.${product.length ? ` ${product.length} product note${product.length > 1 ? 's' : ''} (no rollback): ${product.slice(0, 2).join('; ')}.` : ''}`;
-  writeFileSync(OUT, JSON.stringify({ base: BASE, issues, notes, product, summary }, null, 1));
+    ? `${issues.length} problem${issues.length > 1 ? 's' : ''} on the live site${q ? ' (quick check)' : ''}: ${issues.slice(0, 2).map(i => `${i.page} ${i.what}`).join('; ')}.`
+    : `Live site looks right: ${q ? `quick check of ${pages.length} of ${all.length} pages (${q.changed} changed)` : `${pages.length} pages, ${links.size} links and files, ${lessons.length} lessons`}, counts match, 中文 and phone checked.${product.length ? ` ${product.length} product note${product.length > 1 ? 's' : ''} (no rollback): ${product.slice(0, 2).join('; ')}.` : ''}`;
+  writeFileSync(OUT, JSON.stringify({ base: BASE, mode: q ? 'quick' : 'full', pages: pages.length, issues, notes, product, summary }, null, 1));
   console.log(summary);
   for (const i of issues) console.log(`✗ ${i.page}: ${i.what}`);
   for (const n of notes) console.log(`· ${n}`);
